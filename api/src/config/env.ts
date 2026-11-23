@@ -15,6 +15,9 @@ const envSchema = z.object({
   CLIENT_URL: z.url().default('http://localhost:5173'),
   DATABASE_URL: z.url(),
   REDIS_URL: z.url(),
+  JWT_ACCESS_SECRET: z.string().min(32),
+  ACCESS_TOKEN_TTL: z.string().default('15m'),
+  REFRESH_TOKEN_DAYS: z.coerce.number().int().positive().default(30),
 });
 
 // fail fast on startup if something is missing instead of crashing later
