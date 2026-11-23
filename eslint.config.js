@@ -12,6 +12,13 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
 
   {
+    rules: {
+      // allow unused args that start with _, like express's (err, req, res, _next)
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+    },
+  },
+
+  {
     files: ['api/**/*.ts'],
     languageOptions: { globals: globals.node },
   },
