@@ -7,6 +7,29 @@ on:
 jobs:
   web:
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: wildlife
+          POSTGRES_PASSWORD: wildlife
+          POSTGRES_DB: wildlife_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U wildlife"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # there is no .env file in ci, so the api reads these instead
+    env:
+      DATABASE_URL: postgres://wildlife:wildlife@localhost:5432/wildlife_test
+      TEST_DATABASE_URL: postgres://wildlife:wildlife@localhost:5432/wildlife_test
+      REDIS_URL: redis://localhost:6379
+      JWT_ACCESS_SECRET: ci-only-secret-that-is-at-least-32-characters
+
     steps:
       - uses: actions/checkout@v4
 
@@ -21,6 +44,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm typecheck
+      - run: pnpm test
 
   ml:
     runs-on: ubuntu-latest

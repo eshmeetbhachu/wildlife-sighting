@@ -22,8 +22,9 @@ ml/       Python FastAPI service for species suggestions
 # 1. install dependencies
 pnpm install
 
-# 2. create your env file
+# 2. create your env file, then set JWT_ACCESS_SECRET to a long random string
 cp .env.example .env
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 
 # 3. start postgres (with postgis) and redis
 docker compose up -d
@@ -35,7 +36,16 @@ pnpm db:migrate
 pnpm dev
 ```
 
-Open http://localhost:5173. The page shows whether the API, PostGIS and Redis are reachable.
+Open http://localhost:5173 to sign up. `GET /api/health` shows whether PostGIS and Redis are reachable.
+
+### Tests
+
+API tests run against a separate `wildlife_test` database, so your dev data is never touched. Docker creates it the first time the postgres volume is made. If your volume is older than that, create it once:
+
+```bash
+docker exec wildlife-postgres psql -U wildlife -c "CREATE DATABASE wildlife_test;"
+pnpm test
+```
 
 ### ML service
 
@@ -54,6 +64,7 @@ uvicorn app.main:app --reload --port 8000
 | `pnpm dev`         | runs the client and the api together    |
 | `pnpm lint`        | eslint over the whole repo              |
 | `pnpm typecheck`   | typescript checks for client and api    |
+| `pnpm test`        | runs the api tests                      |
 | `pnpm format`      | formats code with prettier              |
 | `pnpm db:generate` | creates a migration from schema changes |
 | `pnpm db:migrate`  | applies pending migrations              |
