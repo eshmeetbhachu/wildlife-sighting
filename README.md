@@ -1,0 +1,69 @@
+# Wildlife Sighting Map
+
+Post animal and bird sightings with a photo and location, see them on a shared map, get species suggestions from an ML model, and let the community confirm them.
+
+## Project structure
+
+```
+client/   React + TypeScript (Vite) + Tailwind
+api/      Node + Express + TypeScript, Drizzle for the database
+ml/       Python FastAPI service for species suggestions
+```
+
+## Requirements
+
+- Node 22+ and pnpm
+- Docker Desktop
+- Python 3.13
+
+## Getting started
+
+```bash
+# 1. install dependencies
+pnpm install
+
+# 2. create your env file
+cp .env.example .env
+
+# 3. start postgres (with postgis) and redis
+docker compose up -d
+
+# 4. run database migrations
+pnpm db:migrate
+
+# 5. start the client and the api
+pnpm dev
+```
+
+Open http://localhost:5173. The page shows whether the API, PostGIS and Redis are reachable.
+
+### ML service
+
+```bash
+cd ml
+python -m venv .venv
+.venv\Scripts\activate        # on mac/linux: source .venv/bin/activate
+pip install -r requirements-dev.txt
+uvicorn app.main:app --reload --port 8000
+```
+
+## Useful scripts
+
+| Command            | What it does                            |
+| ------------------ | --------------------------------------- |
+| `pnpm dev`         | runs the client and the api together    |
+| `pnpm lint`        | eslint over the whole repo              |
+| `pnpm typecheck`   | typescript checks for client and api    |
+| `pnpm format`      | formats code with prettier              |
+| `pnpm db:generate` | creates a migration from schema changes |
+| `pnpm db:migrate`  | applies pending migrations              |
+
+## Ports
+
+| Service  | Port |
+| -------- | ---- |
+| client   | 5173 |
+| api      | 4000 |
+| ml       | 8000 |
+| postgres | 5432 |
+| redis    | 6379 |

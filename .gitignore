@@ -1,0 +1,17 @@
+node_modules
+dist
+.env
+*.log
+
+# python
+.venv
+__pycache__
+*.pyc
+.ruff_cache
+
+# editor / os
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
