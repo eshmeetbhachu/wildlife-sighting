@@ -1,37 +1,31 @@
-import { useEffect, useState } from 'react';
+import { Route, Routes } from 'react-router';
+import { GuestOnly, RequireAuth } from './auth/route-guards';
+import { Layout } from './components/Layout';
+import { HomePage } from './pages/HomePage';
+import { LoginPage } from './pages/LoginPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { ProfilePage } from './pages/ProfilePage';
+import { PublicProfilePage } from './pages/PublicProfilePage';
+import { SignupPage } from './pages/SignupPage';
 
-type Health = {
-  status: 'ok' | 'degraded';
-  postgis: string | null;
-  redis: boolean;
-};
-
-// placeholder page for phase 0, it only checks that the api, database and redis are reachable
 export default function App() {
-  const [health, setHealth] = useState<Health | null>(null);
-  const [error, setError] = useState(false);
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((res) => res.json())
-      .then(setHealth)
-      .catch(() => setError(true));
-  }, []);
-
   return (
-    <main className="p-8 font-mono text-sm">
-      <h1 className="mb-4 text-lg font-bold">Wildlife Sighting Map — setup check</h1>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<HomePage />} />
+        <Route path="u/:username" element={<PublicProfilePage />} />
 
-      {error && <p>API: not reachable</p>}
-      {!error && !health && <p>Checking...</p>}
+        <Route element={<GuestOnly />}>
+          <Route path="login" element={<LoginPage />} />
+          <Route path="signup" element={<SignupPage />} />
+        </Route>
 
-      {health && (
-        <ul className="space-y-1">
-          <li>API: {health.status}</li>
-          <li>PostGIS: {health.postgis ?? 'not reachable'}</li>
-          <li>Redis: {health.redis ? 'connected' : 'not reachable'}</li>
-        </ul>
-      )}
-    </main>
+        <Route element={<RequireAuth />}>
+          <Route path="profile" element={<ProfilePage />} />
+        </Route>
+
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
   );
 }

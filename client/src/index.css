@@ -1,1 +1,58 @@
 @import 'tailwindcss';
+
+/* colour tokens, the dark values switch in automatically from the system setting */
+:root {
+  color-scheme: light dark;
+
+  --canvas: #f7f7f2;
+  --surface: #ffffff;
+  --ink: #1c2420;
+  --muted: #5d6a62;
+  --line: #e2e5dc;
+  --accent: #2f6b3a;
+  --accent-hover: #275a31;
+  --accent-ink: #ffffff;
+  --accent-soft: #e6efe5;
+  --danger: #b42318;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #0f1411;
+    --surface: #171d19;
+    --ink: #e6ebe7;
+    --muted: #9aa69e;
+    --line: #2a332d;
+    --accent: #6fbf7f;
+    --accent-hover: #86cc94;
+    --accent-ink: #0f1411;
+    --accent-soft: #1d2a20;
+    --danger: #f97066;
+  }
+}
+
+/* exposes the tokens as tailwind classes like bg-canvas, text-muted, border-line */
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+}
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--canvas);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+}
