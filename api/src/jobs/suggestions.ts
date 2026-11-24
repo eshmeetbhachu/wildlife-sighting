@@ -50,16 +50,21 @@ export async function requestSuggestions(publicId: string) {
 }
 
 export async function getSuggestionStatus(jobId: string) {
-  const job = await getQueue().getJob(jobId);
-  if (!job) return null;
+  // state first, then the job: read the other way round, a job finishing in between
+  // looks completed but still has no result
+  const state = await getQueue().getJobState(jobId);
 
-  const state = await job.getState();
+  if (state === 'unknown') return null;
+  if (state === 'failed') return { status: 'failed' as const };
 
   if (state === 'completed') {
-    return { status: 'done' as const, ...(await withSpeciesDetails(job.returnvalue)) };
+    const job = await getQueue().getJob(jobId);
+    if (job?.returnvalue) {
+      return { status: 'done' as const, ...(await withSpeciesDetails(job.returnvalue)) };
+    }
   }
 
-  return { status: state === 'failed' ? ('failed' as const) : ('pending' as const) };
+  return { status: 'pending' as const };
 }
 
 // turns species ids into full species objects for the client, keeping the model's order
@@ -135,6 +140,11 @@ export function startSuggestionWorker() {
     prefix: QUEUE_PREFIX,
     // the model is cpu heavy, two at a time is plenty on a laptop
     concurrency: 2,
+    // an idle worker asks redis for work once a minute instead of every 5 seconds (a new job
+    // still wakes it straight away), and checks for stuck jobs every 5 minutes. this keeps
+    // the free upstash plan's monthly command limit comfortably out of reach
+    drainDelay: 60,
+    stalledInterval: 5 * 60 * 1000,
   });
 }
 
