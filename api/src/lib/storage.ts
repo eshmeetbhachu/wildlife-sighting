@@ -94,3 +94,21 @@ export async function deletePhoto(publicId: string) {
 
   await cloudinary.uploader.destroy(publicId, { invalidate: true });
 }
+
+// the 1200x630 picture shown in link previews on x, whatsapp and others
+export function shareImageUrl(publicId: string) {
+  if (publicId.startsWith(DEMO_PHOTO_PREFIX)) return null;
+
+  return cloudinary.url(publicId, {
+    transformation: [
+      {
+        width: 1200,
+        height: 630,
+        crop: 'fill',
+        gravity: 'auto',
+        quality: 'auto',
+        fetch_format: 'jpg',
+      },
+    ],
+  });
+}

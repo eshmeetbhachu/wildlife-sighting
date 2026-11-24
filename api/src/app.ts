@@ -20,6 +20,7 @@ import { uploadsRouter } from './modules/uploads/uploads.routes.js';
 import { usersRouter } from './modules/users/users.routes.js';
 import { clientErrorsRouter } from './routes/client-errors.js';
 import { healthRouter } from './routes/health.js';
+import { shareRouter } from './routes/share.js';
 
 export const app = express();
 
@@ -47,6 +48,9 @@ app.use('/api/suggestions', suggestionsRouter);
 app.use('/api/leaderboard', leaderboardRouter);
 app.use('/api/challenges', challengesRouter);
 app.use('/api/stats', statsRouter);
+
+// share links with link-preview tags, outside /api because they are opened directly
+app.use('/s', apiLimiter, shareRouter);
 
 app.use('/api', notFound);
 app.use(errorHandler);
