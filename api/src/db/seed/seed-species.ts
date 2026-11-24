@@ -13,6 +13,7 @@ export async function seedSpecies<T extends Record<string, unknown>>(db: NodePgD
       set: {
         commonName: sql`excluded.common_name`,
         group: sql`excluded.group`,
+        description: sql`excluded.description`,
         isSensitive: sql`excluded.is_sensitive`,
       },
     });

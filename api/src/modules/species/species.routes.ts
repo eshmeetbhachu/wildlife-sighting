@@ -43,7 +43,10 @@ speciesRouter.get('/', async (req, res) => {
 // used to show the species name when a filter link only carries the id
 speciesRouter.get('/:id', async (req, res) => {
   const { id } = parse(z.object({ id: z.coerce.number().int().positive() }), req.params);
-  const [found] = await db.select(speciesFields).from(species).where(eq(species.id, id));
+  const [found] = await db
+    .select({ ...speciesFields, description: species.description })
+    .from(species)
+    .where(eq(species.id, id));
 
   if (!found) {
     throw new AppError(404, 'SPECIES_NOT_FOUND', 'Species not found');

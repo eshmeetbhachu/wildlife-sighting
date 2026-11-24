@@ -57,6 +57,13 @@
       "when": 1795515645541,
       "tag": "0007_challenges",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795523840675,
+      "tag": "0008_species_descriptions",
+      "breakpoints": true
     }
   ]
 }

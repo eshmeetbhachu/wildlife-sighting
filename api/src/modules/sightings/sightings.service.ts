@@ -305,7 +305,21 @@ export async function getSighting(id: string, viewerId?: string) {
     .innerJoin(species, eq(species.id, mlSuggestions.speciesId))
     .where(and(eq(mlSuggestions.sightingId, id), eq(mlSuggestions.rank, 1)));
 
-  return { ...toSightingDto(row, viewerId), modelSuggestion: top ?? null };
+  const dto = toSightingDto(row, viewerId);
+
+  // the species description is only sent on the detail view, lists stay small
+  const [details] = row.species
+    ? await db
+        .select({ description: species.description })
+        .from(species)
+        .where(eq(species.id, row.species.id))
+    : [];
+
+  return {
+    ...dto,
+    species: dto.species && { ...dto.species, description: details?.description ?? '' },
+    modelSuggestion: top ?? null,
+  };
 }
 
 export async function createSighting(userId: string, input: CreateSightingInput) {

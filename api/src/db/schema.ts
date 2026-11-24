@@ -62,6 +62,8 @@ export const species = pgTable('species', {
   // also the key used to match the ml model's answers in phase 4
   scientificName: text('scientific_name').notNull().unique(),
   group: speciesGroup('group').notNull(),
+  // a short note shown in the map side panel and on sighting pages
+  description: text('description').notNull().default(''),
   // sensitive species only show an approximate location to other people
   isSensitive: boolean('is_sensitive').notNull().default(false),
 });
