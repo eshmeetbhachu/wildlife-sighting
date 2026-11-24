@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useAuth } from '../auth/auth-context';
+import { ChallengeBanner } from '../components/challenges/ChallengeBanner';
 import { AreaList } from '../components/map/AreaList';
 import { FilterPanel } from '../components/map/FilterPanel';
 import { GuestIntro } from '../components/map/GuestIntro';
@@ -126,11 +127,10 @@ export function MapPage() {
           <NearMeControl value={nearMe} onChange={setNearMe} />
         </div>
 
-        {!loading && !user && (
-          <div className="absolute inset-x-3 top-24 z-10 lg:inset-x-auto lg:top-3 lg:left-1/2 lg:w-96 lg:-translate-x-1/2">
-            <GuestIntro />
-          </div>
-        )}
+        <div className="absolute inset-x-3 top-16 z-10 space-y-2 lg:inset-x-auto lg:top-3 lg:left-1/2 lg:w-96 lg:-translate-x-1/2">
+          <ChallengeBanner />
+          {!loading && !user && <GuestIntro />}
+        </div>
 
         <div className="absolute bottom-6 left-3 z-10 hidden max-w-md lg:block">
           <MapLegend />

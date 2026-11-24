@@ -144,7 +144,7 @@ function ClusterMarker({ cluster }: { cluster: MapCluster }) {
   );
 }
 
-function SightingMarker({ sighting }: { sighting: Sighting }) {
+export function SightingMarker({ sighting }: { sighting: Sighting }) {
   const group = sighting.species?.group ?? 'unknown';
   const approximate = sighting.location.approximate;
 

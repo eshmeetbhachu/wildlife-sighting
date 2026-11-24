@@ -6,6 +6,8 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import type {
+  ChallengeDetail,
+  ChallengeSummary,
   Comment,
   CurrentUser,
   Identification,
@@ -318,5 +320,21 @@ export function useModerate() {
         ? apiFetch(`/admin/${kind}/${id}/restore`, { method: 'POST' })
         : apiFetch(`/admin/${kind}/${id}`, { method: 'DELETE' }),
     onSuccess: () => queryClient.invalidateQueries(),
+  });
+}
+
+export function useChallenges() {
+  return useQuery({
+    queryKey: ['challenges'],
+    queryFn: () =>
+      apiFetch<{ challenges: ChallengeSummary[] }>('/challenges').then((d) => d.challenges),
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useChallenge(slug: string) {
+  return useQuery({
+    queryKey: ['challenges', slug],
+    queryFn: () => apiFetch<ChallengeDetail>(`/challenges/${encodeURIComponent(slug)}`),
   });
 }

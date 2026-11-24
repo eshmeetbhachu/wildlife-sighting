@@ -158,3 +158,24 @@ export type ModelStats = {
   correct: number;
   accuracy: number | null;
 };
+
+export type ChallengeSummary = {
+  slug: string;
+  title: string;
+  startsAt: string;
+  endsAt: string;
+  status: 'upcoming' | 'live' | 'ended';
+};
+
+export type ChallengeDetail = {
+  challenge: ChallengeSummary & { description: string; center: LatLng; radiusM: number };
+  totals: { species: number; sightings: number; people: number };
+  leaderboard: { entries: LeaderboardEntry[]; me: LeaderboardEntry | null };
+  found: {
+    species: Species;
+    sightings: number;
+    firstAt: string;
+    firstBy: { username: string };
+  }[];
+  sightings: Sighting[];
+};
