@@ -52,6 +52,15 @@ export function SightingDetailPage() {
           </div>
           <h1 className="text-2xl font-semibold">{species?.commonName ?? 'Unknown species'}</h1>
           {species && <p className="text-sm text-muted italic">{species.scientificName}</p>}
+          {sighting.modelSuggestion && (
+            <p className="pt-1 text-xs text-muted">
+              Model&apos;s guess:{' '}
+              <span className="font-medium text-ink">
+                {sighting.modelSuggestion.species.commonName}
+              </span>{' '}
+              ({Math.round(sighting.modelSuggestion.confidence * 100)}%)
+            </p>
+          )}
         </div>
 
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">

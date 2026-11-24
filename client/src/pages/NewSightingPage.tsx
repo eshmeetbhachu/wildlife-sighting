@@ -2,12 +2,14 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'r
 import { useNavigate } from 'react-router';
 import { LocationPicker } from '../components/sightings/maps';
 import { SpeciesPicker } from '../components/sightings/SpeciesPicker';
+import { SuggestionChips } from '../components/sightings/SuggestionChips';
 import { Button } from '../components/ui/Button';
 import { FormError } from '../components/ui/FormError';
 import { formErrors, type FieldErrors } from '../lib/api';
 import { toDateTimeInputValue } from '../lib/format';
 import { MAX_PHOTO_BYTES, readPhotoMetadata, uploadPhoto, type UploadedPhoto } from '../lib/photo';
 import { useCreateSighting } from '../lib/queries';
+import { useSpeciesSuggestions } from '../lib/suggestions';
 import type { LatLng, Species } from '../types';
 
 type UploadState =
@@ -99,6 +101,9 @@ export function NewSightingPage() {
       () => setError('Could not get your location, tap the map instead'),
     );
   }
+
+  // the model starts as soon as the photo has finished uploading
+  const suggestions = useSpeciesSuggestions(upload.status === 'done' ? upload.photo : null);
 
   const ready = upload.status === 'done' && location !== null && (species !== null || notSure);
 
@@ -243,6 +248,14 @@ export function NewSightingPage() {
             onChange={setSpecies}
             disabled={notSure}
             error={fieldErrors.speciesId?.[0]}
+          />
+          <SuggestionChips
+            state={suggestions}
+            selectedId={notSure ? undefined : species?.id}
+            onPick={(picked) => {
+              setSpecies(picked);
+              setNotSure(false);
+            }}
           />
           <label className="flex w-fit items-center gap-2 text-sm">
             <input

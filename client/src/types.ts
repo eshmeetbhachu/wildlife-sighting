@@ -42,6 +42,14 @@ export type Sighting = {
   species: Species | null;
   user: { id: string; username: string };
   isOwner: boolean;
+  // the model's top guess, only included on the detail page
+  modelSuggestion?: SpeciesSuggestion | null;
+};
+
+export type SpeciesSuggestion = {
+  species: Species;
+  // 0 to 1
+  confidence: number;
 };
 
 export type Page<T> = {

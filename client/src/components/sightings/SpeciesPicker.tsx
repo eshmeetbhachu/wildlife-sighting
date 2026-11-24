@@ -19,6 +19,14 @@ export function SpeciesPicker({ value, onChange, disabled, error }: SpeciesPicke
 
   const [query, setQuery] = useState(value?.commonName ?? '');
   const [open, setOpen] = useState(false);
+
+  // when the species is set from outside (like a suggestion chip), show its name in the box
+  const [shownValue, setShownValue] = useState(value);
+  if (value !== shownValue) {
+    setShownValue(value);
+    if (value) setQuery(value.commonName);
+  }
+
   const [active, setActive] = useState(0);
   const search = useDebouncedValue(query.trim(), 200);
 
