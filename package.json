@@ -10,7 +10,8 @@
     "typecheck": "pnpm -r typecheck",
     "db:generate": "pnpm --filter api db:generate",
     "db:migrate": "pnpm --filter api db:migrate",
-    "test": "pnpm --filter api test"
+    "test": "pnpm --filter api test",
+    "db:seed": "pnpm --filter api db:seed"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
