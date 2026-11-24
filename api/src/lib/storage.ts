@@ -1,0 +1,70 @@
+import { timingSafeEqual } from 'node:crypto';
+import { v2 as cloudinary } from 'cloudinary';
+import { env } from '../config/env.js';
+
+cloudinary.config({
+  cloud_name: env.CLOUDINARY_CLOUD_NAME,
+  api_key: env.CLOUDINARY_API_KEY,
+  api_secret: env.CLOUDINARY_API_SECRET,
+  secure: true,
+});
+
+export const UPLOAD_FOLDER = 'wildlife/sightings';
+const ALLOWED_FORMATS = 'jpg,png,webp,heic';
+
+// parameters the browser needs to upload one photo straight to cloudinary
+export function signUpload() {
+  const params = {
+    timestamp: Math.round(Date.now() / 1000),
+    folder: UPLOAD_FOLDER,
+    allowed_formats: ALLOWED_FORMATS,
+  };
+
+  return {
+    uploadUrl: `https://api.cloudinary.com/v1_1/${env.CLOUDINARY_CLOUD_NAME}/image/upload`,
+    apiKey: env.CLOUDINARY_API_KEY,
+    signature: cloudinary.utils.api_sign_request(params, env.CLOUDINARY_API_SECRET),
+    ...params,
+  };
+}
+
+// cloudinary signs (public_id, version) in its upload response with our secret,
+// so a valid signature proves the photo really was uploaded to our account
+export function isGenuineUpload(publicId: string, version: number, signature: string) {
+  const expected = cloudinary.utils.api_sign_request(
+    { public_id: publicId, version },
+    env.CLOUDINARY_API_SECRET,
+  );
+
+  const a = Buffer.from(expected);
+  const b = Buffer.from(signature);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+// always delivered through a transformation, which also strips any metadata (like gps) left in the file
+export function photoUrl(publicId: string) {
+  return cloudinary.url(publicId, {
+    transformation: [
+      { width: 2048, height: 2048, crop: 'limit', quality: 'auto', fetch_format: 'auto' },
+    ],
+  });
+}
+
+export function thumbnailUrl(publicId: string) {
+  return cloudinary.url(publicId, {
+    transformation: [
+      {
+        width: 600,
+        height: 450,
+        crop: 'fill',
+        gravity: 'auto',
+        quality: 'auto',
+        fetch_format: 'auto',
+      },
+    ],
+  });
+}
+
+export async function deletePhoto(publicId: string) {
+  await cloudinary.uploader.destroy(publicId, { invalidate: true });
+}
