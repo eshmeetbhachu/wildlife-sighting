@@ -1,7 +1,9 @@
+import { Suspense } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../auth/auth-context';
 import { Logo } from './Logo';
 import { UserMenu } from './UserMenu';
+import { PageLoader } from './ui/PageLoader';
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent-soft ${isActive ? 'text-accent' : ''}`;
@@ -65,7 +67,10 @@ export function Layout() {
       </header>
 
       <main className={fullBleed ? undefined : 'mx-auto max-w-5xl px-4 py-10'}>
-        <Outlet />
+        {/* pages with a map load on demand, the header stays put meanwhile */}
+        <Suspense fallback={<PageLoader />}>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   );

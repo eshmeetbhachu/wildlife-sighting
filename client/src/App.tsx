@@ -1,18 +1,27 @@
+import { lazy } from 'react';
 import { Route, Routes } from 'react-router';
 import { GuestOnly, RequireAuth } from './auth/route-guards';
 import { Layout } from './components/Layout';
 import { AdminReportsPage } from './pages/AdminReportsPage';
-import { ChallengePage } from './pages/ChallengePage';
 import { LeaderboardPage } from './pages/LeaderboardPage';
 import { LoginPage } from './pages/LoginPage';
-import { MapPage } from './pages/MapPage';
-import { NewSightingPage } from './pages/NewSightingPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { PublicProfilePage } from './pages/PublicProfilePage';
-import { SightingDetailPage } from './pages/SightingDetailPage';
 import { SightingsPage } from './pages/SightingsPage';
 import { SignupPage } from './pages/SignupPage';
+
+// these pages pull in leaflet (and exif reading), so they are split out of the main bundle
+const MapPage = lazy(() => import('./pages/MapPage').then((m) => ({ default: m.MapPage })));
+const SightingDetailPage = lazy(() =>
+  import('./pages/SightingDetailPage').then((m) => ({ default: m.SightingDetailPage })),
+);
+const NewSightingPage = lazy(() =>
+  import('./pages/NewSightingPage').then((m) => ({ default: m.NewSightingPage })),
+);
+const ChallengePage = lazy(() =>
+  import('./pages/ChallengePage').then((m) => ({ default: m.ChallengePage })),
+);
 
 export default function App() {
   return (

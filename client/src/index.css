@@ -142,6 +142,13 @@
   box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
+/* a dashed ring tells a stack (same spot) apart from a cluster (zoom in to split) */
+.map-stack {
+  box-shadow: 0 0 0 3px var(--surface);
+  outline: 2px dashed var(--accent);
+  outline-offset: 3px;
+}
+
 .near-me-area {
   fill: var(--accent);
   fill-opacity: 0.08;

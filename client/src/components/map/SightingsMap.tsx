@@ -12,6 +12,7 @@ import {
 import type { NearMe } from '../../lib/queries';
 import type { LatLng, MapCluster, Sighting, Viewport } from '../../types';
 import { SightingPopup } from './SightingPopup';
+import { StackPopup } from './StackPopup';
 
 type SightingsMapProps = {
   initialCenter: LatLng;
@@ -54,11 +55,28 @@ export function SightingsMap({
         <ClusterMarker key={`${cluster.lat},${cluster.lng}`} cluster={cluster} />
       ))}
 
-      {sightings.map((sighting) => (
-        <SightingMarker key={sighting.id} sighting={sighting} />
-      ))}
+      {stackByPoint(sightings).map((stack) =>
+        stack.length === 1 ? (
+          <SightingMarker key={stack[0]!.id} sighting={stack[0]!} />
+        ) : (
+          <StackMarker key={stack[0]!.id} sightings={stack} />
+        ),
+      )}
     </MapContainer>
   );
+}
+
+// sightings posted from the exact same spot (or sensitive ones snapped to the same cell)
+// would sit on top of each other, so they are grouped into one numbered marker
+function stackByPoint(sightings: Sighting[]) {
+  const stacks = new Map<string, Sighting[]>();
+
+  for (const sighting of sightings) {
+    const key = `${sighting.location.lat.toFixed(6)},${sighting.location.lng.toFixed(6)}`;
+    stacks.set(key, [...(stacks.get(key) ?? []), sighting]);
+  }
+
+  return [...stacks.values()];
 }
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -162,5 +180,29 @@ export function SightingMarker({ sighting }: { sighting: Sighting }) {
         <SightingPopup sighting={sighting} />
       </Popup>
     </CircleMarker>
+  );
+}
+
+function StackMarker({ sightings }: { sightings: Sighting[] }) {
+  const icon = useMemo(
+    () =>
+      L.divIcon({
+        html: String(sightings.length),
+        className: 'map-cluster map-stack',
+        iconSize: [30, 30],
+      }),
+    [sightings.length],
+  );
+
+  return (
+    <Marker
+      position={sightings[0]!.location}
+      icon={icon}
+      title={`${sightings.length} sightings at this spot`}
+    >
+      <Popup>
+        <StackPopup sightings={sightings} />
+      </Popup>
+    </Marker>
   );
 }
