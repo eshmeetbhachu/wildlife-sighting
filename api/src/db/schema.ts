@@ -5,6 +5,8 @@ import {
   integer,
   pgEnum,
   pgTable,
+  primaryKey,
+  real,
   text,
   timestamp,
   uuid,
@@ -96,6 +98,25 @@ export const sightings = pgTable(
     index('sightings_user_id_idx').on(table.userId),
     index('sightings_species_id_idx').on(table.speciesId),
   ],
+);
+
+// the model's top guesses for a sighting's photo, kept apart from people's identifications
+// so the model is only ever a hint and never counts as a vote
+export const mlSuggestions = pgTable(
+  'ml_suggestions',
+  {
+    sightingId: uuid('sighting_id')
+      .notNull()
+      .references(() => sightings.id, { onDelete: 'cascade' }),
+    rank: integer('rank').notNull(),
+    speciesId: integer('species_id')
+      .notNull()
+      .references(() => species.id),
+    confidence: real('confidence').notNull(),
+    model: text('model').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.sightingId, table.rank] })],
 );
 
 export type User = typeof users.$inferSelect;

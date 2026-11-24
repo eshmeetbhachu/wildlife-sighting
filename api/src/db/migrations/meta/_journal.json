@@ -29,6 +29,13 @@
       "when": 1795504420068,
       "tag": "0003_public_location_and_filter_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795505394797,
+      "tag": "0004_ml_suggestions",
+      "breakpoints": true
     }
   ]
 }
