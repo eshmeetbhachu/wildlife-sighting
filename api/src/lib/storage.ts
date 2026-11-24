@@ -1,6 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import { v2 as cloudinary } from 'cloudinary';
 import { env } from '../config/env.js';
+import { AppError } from './errors.js';
 
 cloudinary.config({
   cloud_name: env.CLOUDINARY_CLOUD_NAME,
@@ -39,6 +40,24 @@ export function isGenuineUpload(publicId: string, version: number, signature: st
   const a = Buffer.from(expected);
   const b = Buffer.from(signature);
   return a.length === b.length && timingSafeEqual(a, b);
+}
+
+export type UploadProof = { publicId: string; version: number; signature: string };
+
+// throws unless the photo is a genuine upload into our sightings folder
+export function assertGenuineUpload({ publicId, version, signature }: UploadProof) {
+  if (!publicId.startsWith(`${UPLOAD_FOLDER}/`) || !isGenuineUpload(publicId, version, signature)) {
+    throw new AppError(400, 'INVALID_UPLOAD', 'The photo upload could not be verified');
+  }
+}
+
+// a small jpeg for the species model, it shrinks images to 224px anyway
+export function modelImageUrl(publicId: string) {
+  return cloudinary.url(publicId, {
+    transformation: [
+      { width: 512, height: 512, crop: 'limit', quality: 'auto', fetch_format: 'jpg' },
+    ],
+  });
 }
 
 // always delivered through a transformation, which also strips any metadata (like gps) left in the file

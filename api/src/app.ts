@@ -8,6 +8,7 @@ import { authRouter } from './modules/auth/auth.routes.js';
 import { mapRouter } from './modules/sightings/map.routes.js';
 import { sightingsRouter } from './modules/sightings/sightings.routes.js';
 import { speciesRouter } from './modules/species/species.routes.js';
+import { suggestionsRouter } from './modules/suggestions/suggestions.routes.js';
 import { uploadsRouter } from './modules/uploads/uploads.routes.js';
 import { usersRouter } from './modules/users/users.routes.js';
 import { healthRouter } from './routes/health.js';
@@ -26,6 +27,7 @@ app.use('/api/species', speciesRouter);
 app.use('/api/uploads', uploadsRouter);
 app.use('/api/sightings', sightingsRouter);
 app.use('/api/map', mapRouter);
+app.use('/api/suggestions', suggestionsRouter);
 
 app.use('/api', notFound);
 app.use(errorHandler);

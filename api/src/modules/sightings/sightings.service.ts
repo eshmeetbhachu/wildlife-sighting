@@ -15,15 +15,10 @@ import {
 import { z } from 'zod';
 import { db } from '../../db/client.js';
 import type { LatLng } from '../../db/geography.js';
-import { sightings, species, users } from '../../db/schema.js';
+import { mlSuggestions, sightings, species, users } from '../../db/schema.js';
+import { saveSuggestionsFor } from '../../jobs/suggestions.js';
 import { AppError, isUniqueViolation } from '../../lib/errors.js';
-import {
-  UPLOAD_FOLDER,
-  deletePhoto,
-  isGenuineUpload,
-  photoUrl,
-  thumbnailUrl,
-} from '../../lib/storage.js';
+import { assertGenuineUpload, deletePhoto, photoUrl, thumbnailUrl } from '../../lib/storage.js';
 import type { Bbox, CreateSightingInput, Filters } from './sightings.schemas.js';
 
 // sensitive species snap to a grid of about 3 km, the same spot always lands on the same cell
@@ -283,18 +278,28 @@ export async function getSighting(id: string, viewerId?: string) {
     throw new AppError(404, 'SIGHTING_NOT_FOUND', 'Sighting not found');
   }
 
-  return toSightingDto(row, viewerId);
+  // the model's top guess, only shown on the detail page
+  const [top] = await db
+    .select({
+      confidence: mlSuggestions.confidence,
+      species: {
+        id: species.id,
+        commonName: species.commonName,
+        scientificName: species.scientificName,
+        group: species.group,
+      },
+    })
+    .from(mlSuggestions)
+    .innerJoin(species, eq(species.id, mlSuggestions.speciesId))
+    .where(and(eq(mlSuggestions.sightingId, id), eq(mlSuggestions.rank, 1)));
+
+  return { ...toSightingDto(row, viewerId), modelSuggestion: top ?? null };
 }
 
 export async function createSighting(userId: string, input: CreateSightingInput) {
   const { photo } = input;
 
-  if (
-    !photo.publicId.startsWith(`${UPLOAD_FOLDER}/`) ||
-    !isGenuineUpload(photo.publicId, photo.version, photo.signature)
-  ) {
-    throw new AppError(400, 'INVALID_UPLOAD', 'The photo upload could not be verified');
-  }
+  assertGenuineUpload(photo);
 
   let isSensitive = false;
 
@@ -312,6 +317,8 @@ export async function createSighting(userId: string, input: CreateSightingInput)
 
     isSensitive = found.isSensitive;
   }
+
+  let sightingId: string;
 
   try {
     const [created] = await db
@@ -331,13 +338,20 @@ export async function createSighting(userId: string, input: CreateSightingInput)
       })
       .returning({ id: sightings.id });
 
-    return getSighting(created!.id, userId);
+    sightingId = created!.id;
   } catch (err) {
     if (isUniqueViolation(err)) {
       throw new AppError(409, 'PHOTO_ALREADY_USED', 'This photo has already been posted');
     }
     throw err;
   }
+
+  // the model's guesses are a nice extra, posting must never fail because of them
+  await saveSuggestionsFor(sightingId, photo.publicId).catch((err) => {
+    console.error('Could not save model suggestions for', sightingId, err);
+  });
+
+  return getSighting(sightingId, userId);
 }
 
 export async function deleteSighting(id: string, userId: string) {

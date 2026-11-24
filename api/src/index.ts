@@ -1,6 +1,19 @@
 import { app } from './app.js';
 import { env } from './config/env.js';
+import { startJobs } from './jobs/index.js';
 
-app.listen(env.API_PORT, () => {
+const server = app.listen(env.API_PORT, () => {
   console.log(`API running on http://localhost:${env.API_PORT}`);
 });
+
+const stopJobs = await startJobs();
+
+// let running jobs finish before the process exits (ctrl+c, or a restart in production)
+async function shutdown() {
+  server.close();
+  await stopJobs();
+  process.exit(0);
+}
+
+process.once('SIGINT', shutdown);
+process.once('SIGTERM', shutdown);
