@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { v2 as cloudinary } from 'cloudinary';
 import { eq } from 'drizzle-orm';
 import request from 'supertest';
@@ -8,11 +9,10 @@ import { species } from '../src/db/schema.js';
 
 export const CAMPUS: LatLng = { lat: 30.765234, lng: 76.786123 };
 
-let photoCount = 0;
-
 // what cloudinary would send back after a real upload, signed with the test secret
+// (random ids, so queued jobs left over from an earlier test run never match)
 export function fakeUpload(folder = 'wildlife/sightings') {
-  const publicId = `${folder}/test-photo-${++photoCount}`;
+  const publicId = `${folder}/test-${randomUUID()}`;
   const version = 1_763_900_000;
 
   return {

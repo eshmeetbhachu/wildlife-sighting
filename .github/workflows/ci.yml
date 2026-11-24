@@ -23,6 +23,11 @@ jobs:
           --health-timeout 5s
           --health-retries 10
 
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+
     # there is no .env file in ci, so the api reads these instead
     env:
       DATABASE_URL: postgres://wildlife:wildlife@localhost:5432/wildlife_test
@@ -58,6 +63,8 @@ jobs:
         with:
           python-version: '3.13'
 
-      - run: pip install -r ml/requirements-dev.txt
+      - run: pip install -r ml/requirements-ci.txt
       - run: ruff check ml
       - run: ruff format --check ml
+      - run: python -m pytest
+        working-directory: ml

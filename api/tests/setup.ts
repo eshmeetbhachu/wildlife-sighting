@@ -6,5 +6,9 @@ beforeEach(async () => {
 });
 
 afterAll(async () => {
+  // imported here and not at the top, so test files can still vi.mock what it depends on
+  const { closeSuggestionQueue } = await import('../src/jobs/suggestions.js');
+
+  await closeSuggestionQueue();
   await pool.end();
 });

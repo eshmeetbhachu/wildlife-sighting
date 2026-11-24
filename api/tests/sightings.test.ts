@@ -70,7 +70,7 @@ describe('create sighting', () => {
       location: { ...CAMPUS, approximate: false },
       isOwner: true,
     });
-    expect(res.body.sighting.photo.url).toContain('wildlife/sightings/test-photo-');
+    expect(res.body.sighting.photo.url).toContain('wildlife/sightings/test-');
   });
 
   it('allows "not sure" with no species', async () => {
