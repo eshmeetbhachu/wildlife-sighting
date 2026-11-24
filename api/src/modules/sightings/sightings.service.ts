@@ -18,6 +18,7 @@ import type { LatLng } from '../../db/geography.js';
 import { identifications, mlSuggestions, sightings, species, users } from '../../db/schema.js';
 import { saveSuggestionsFor } from '../../jobs/suggestions.js';
 import { AppError, isUniqueViolation } from '../../lib/errors.js';
+import { logger } from '../../lib/logger.js';
 import { assertGenuineUpload, deletePhoto, photoUrl, thumbnailUrl } from '../../lib/storage.js';
 import type { Bbox, CreateSightingInput, Filters } from './sightings.schemas.js';
 
@@ -358,7 +359,7 @@ export async function createSighting(userId: string, input: CreateSightingInput)
 
   // the model's guesses are a nice extra, posting must never fail because of them
   await saveSuggestionsFor(sightingId, photo.publicId).catch((err) => {
-    console.error('Could not save model suggestions for', sightingId, err);
+    logger.error({ err, sightingId }, 'could not save model suggestions');
   });
 
   return getSighting(sightingId, userId);
@@ -379,7 +380,7 @@ export async function deleteSighting(id: string, userId: string) {
   // the sighting is already gone, so a failed image delete shouldn't fail the request
   if (deleted) {
     await deletePhoto(deleted.photoPublicId).catch((err) => {
-      console.error('Failed to delete photo from storage', deleted.photoPublicId, err);
+      logger.error({ err, publicId: deleted.photoPublicId }, 'could not delete photo from storage');
     });
   }
 }

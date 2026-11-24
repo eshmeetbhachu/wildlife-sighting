@@ -3,6 +3,7 @@ import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import { env } from './config/env.js';
+import { httpLogger } from './lib/logger.js';
 import { errorHandler, notFound } from './middleware/error-handler.js';
 import { apiLimiter } from './middleware/rate-limit.js';
 import { authRouter } from './modules/auth/auth.routes.js';
@@ -15,12 +16,14 @@ import { statsRouter } from './modules/stats/stats.routes.js';
 import { suggestionsRouter } from './modules/suggestions/suggestions.routes.js';
 import { uploadsRouter } from './modules/uploads/uploads.routes.js';
 import { usersRouter } from './modules/users/users.routes.js';
+import { clientErrorsRouter } from './routes/client-errors.js';
 import { healthRouter } from './routes/health.js';
 
 export const app = express();
 
 app.set('trust proxy', env.TRUST_PROXY);
 
+app.use(httpLogger);
 app.use(helmet());
 app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
 app.use(express.json({ limit: '20kb' }));
@@ -28,6 +31,7 @@ app.use(cookieParser());
 app.use('/api', apiLimiter);
 
 app.use('/api/health', healthRouter);
+app.use('/api/client-errors', clientErrorsRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/users', usersRouter);
 app.use('/api/species', speciesRouter);

@@ -92,10 +92,13 @@ export async function apiFetch<T>(path: string, { method = 'GET', body }: ApiOpt
     const data = await res.json().catch(() => null);
     const error = data?.error;
 
+    // server errors carry a request id, shown so a bug report can be matched to the logs
+    const ref = error?.requestId ? ` (ref ${String(error.requestId).slice(0, 8)})` : '';
+
     throw new ApiError(
       res.status,
       error?.code ?? 'UNKNOWN_ERROR',
-      error?.message ?? 'Something went wrong, please try again',
+      (error?.message ?? 'Something went wrong, please try again') + ref,
       error?.fields,
     );
   }

@@ -1,3 +1,4 @@
+import { logger } from '../lib/logger.js';
 import { startMaintenance } from './maintenance.js';
 import { closeSuggestionQueue, startSuggestionWorker } from './suggestions.js';
 
@@ -8,7 +9,10 @@ export async function startJobs() {
   const maintenance = await startMaintenance();
 
   suggestionWorker.on('failed', (job, err) => {
-    console.error(`Suggestion job ${job?.id} failed (attempt ${job?.attemptsMade}):`, err.message);
+    logger.warn(
+      { jobId: job?.id, attempt: job?.attemptsMade, err: err.message },
+      'suggestion job failed',
+    );
   });
 
   return async function stopJobs() {

@@ -81,3 +81,26 @@ describe('rate limits', () => {
     expect(blocked.headers['ratelimit-policy']).toBeDefined();
   });
 });
+
+describe('request ids and client errors', () => {
+  it('sends a request id on every response and keeps a sane incoming one', async () => {
+    const fresh = await request(app).get('/api/species');
+    expect(fresh.headers['x-request-id']).toMatch(/^[\w-]{36}$/);
+
+    const passed = await request(app).get('/api/species').set('X-Request-Id', 'from-proxy-1234');
+    expect(passed.headers['x-request-id']).toBe('from-proxy-1234');
+
+    const junk = await request(app).get('/api/species').set('X-Request-Id', '<script>');
+    expect(junk.headers['x-request-id']).not.toBe('<script>');
+  });
+
+  it('accepts crash reports from the website', async () => {
+    const ok = await request(app)
+      .post('/api/client-errors')
+      .send({ message: 'x is undefined', stack: 'at Map.tsx:10', url: '/sightings/1' });
+    expect(ok.status).toBe(204);
+
+    const bad = await request(app).post('/api/client-errors').send({ message: 42 });
+    expect(bad.status).toBe(400);
+  });
+});

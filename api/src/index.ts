@@ -1,9 +1,10 @@
 import { app } from './app.js';
 import { env } from './config/env.js';
 import { startJobs } from './jobs/index.js';
+import { logger } from './lib/logger.js';
 
 const server = app.listen(env.API_PORT, () => {
-  console.log(`API running on http://localhost:${env.API_PORT}`);
+  logger.info(`API running on port ${env.API_PORT}`);
 });
 
 const stopJobs = await startJobs();

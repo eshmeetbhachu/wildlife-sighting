@@ -24,6 +24,7 @@ const envSchema = z.object({
   ML_SERVICE_URL: z.url().default('http://localhost:8000'),
   // how many proxies sit in front of the api (vercel + render in production), so rate limits see the real ip
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+  LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
 });
 
 const PLACEHOLDERS = ['your-cloud-name', 'your-api-key', 'your-api-secret'];

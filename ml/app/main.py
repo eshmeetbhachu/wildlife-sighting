@@ -1,9 +1,19 @@
+import logging
+import os
+import time
+import uuid
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from app.images import ImageError, download_image
+
+logging.basicConfig(
+    level=os.environ.get("LOG_LEVEL", "INFO").upper(),
+    format="%(asctime)s %(levelname)s %(message)s",
+)
+log = logging.getLogger("ml")
 
 
 @asynccontextmanager
@@ -16,6 +26,29 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Wildlife ML service", lifespan=lifespan)
+
+
+# one log line per request, tagged with the id the api sends (job-<id>) so both logs line up
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    request_id = request.headers.get("x-request-id") or uuid.uuid4().hex
+    started = time.perf_counter()
+
+    response = await call_next(request)
+
+    if request.url.path != "/health":
+        took = (time.perf_counter() - started) * 1000
+        log.info(
+            "%s %s %s %.0fms id=%s",
+            request.method,
+            request.url.path,
+            response.status_code,
+            took,
+            request_id,
+        )
+
+    response.headers["X-Request-Id"] = request_id
+    return response
 
 
 class SpeciesIn(BaseModel):

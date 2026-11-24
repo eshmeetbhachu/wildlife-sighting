@@ -17,10 +17,15 @@ type PredictResponse = {
 export async function predictSpecies(
   imageUrl: string,
   species: SpeciesLabel[],
+  requestId?: string,
 ): Promise<Prediction> {
   const res = await fetch(`${env.ML_SERVICE_URL}/predict`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    // the ml service logs this id, so its log lines can be matched to the job
+    headers: {
+      'Content-Type': 'application/json',
+      ...(requestId && { 'X-Request-Id': requestId }),
+    },
     body: JSON.stringify({
       image_url: imageUrl,
       top_k: 3,

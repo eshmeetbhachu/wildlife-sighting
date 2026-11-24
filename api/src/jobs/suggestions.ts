@@ -116,7 +116,7 @@ export async function processSuggestionJob(job: Job<SuggestionJob>) {
     })
     .from(species);
 
-  return predictSpecies(modelImageUrl(job.data.publicId), labels);
+  return predictSpecies(modelImageUrl(job.data.publicId), labels, `job-${job.id}`);
 }
 
 export function startSuggestionWorker() {
