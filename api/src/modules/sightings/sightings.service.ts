@@ -15,7 +15,7 @@ import {
 import { z } from 'zod';
 import { db } from '../../db/client.js';
 import type { LatLng } from '../../db/geography.js';
-import { mlSuggestions, sightings, species, users } from '../../db/schema.js';
+import { identifications, mlSuggestions, sightings, species, users } from '../../db/schema.js';
 import { saveSuggestionsFor } from '../../jobs/suggestions.js';
 import { AppError, isUniqueViolation } from '../../lib/errors.js';
 import { assertGenuineUpload, deletePhoto, photoUrl, thumbnailUrl } from '../../lib/storage.js';
@@ -87,7 +87,7 @@ function toSightingDto({ sighting, species, user }: SightingRow, viewerId?: stri
   };
 }
 
-function filterConditions({ group, speciesId, from, to }: Filters) {
+function filterConditions({ group, speciesId, status, from, to }: Filters) {
   const conditions: SQL[] = [];
 
   if (group.length > 0) {
@@ -98,6 +98,7 @@ function filterConditions({ group, speciesId, from, to }: Filters) {
   }
 
   if (speciesId) conditions.push(eq(sightings.speciesId, speciesId));
+  if (status) conditions.push(eq(sightings.status, status));
   if (from) conditions.push(gte(sightings.observedAt, from));
   if (to) conditions.push(lt(sightings.observedAt, to));
 
@@ -321,24 +322,33 @@ export async function createSighting(userId: string, input: CreateSightingInput)
   let sightingId: string;
 
   try {
-    const [created] = await db
-      .insert(sightings)
-      .values({
-        userId,
-        speciesId: input.speciesId,
-        photoPublicId: photo.publicId,
-        photoUrl: photoUrl(photo.publicId),
-        photoWidth: photo.width,
-        photoHeight: photo.height,
-        location: input.location,
-        publicLocation: publicLocationFor(input.location, isSensitive),
-        locationSource: input.locationSource,
-        observedAt: input.observedAt,
-        note: input.note,
-      })
-      .returning({ id: sightings.id });
+    sightingId = await db.transaction(async (tx) => {
+      const [created] = await tx
+        .insert(sightings)
+        .values({
+          userId,
+          speciesId: input.speciesId,
+          photoPublicId: photo.publicId,
+          photoUrl: photoUrl(photo.publicId),
+          photoWidth: photo.width,
+          photoHeight: photo.height,
+          location: input.location,
+          publicLocation: publicLocationFor(input.location, isSensitive),
+          locationSource: input.locationSource,
+          observedAt: input.observedAt,
+          note: input.note,
+        })
+        .returning({ id: sightings.id });
 
-    sightingId = created!.id;
+      // the species the poster picked is their own vote
+      if (input.speciesId !== null) {
+        await tx
+          .insert(identifications)
+          .values({ sightingId: created!.id, userId, speciesId: input.speciesId });
+      }
+
+      return created!.id;
+    });
   } catch (err) {
     if (isUniqueViolation(err)) {
       throw new AppError(409, 'PHOTO_ALREADY_USED', 'This photo has already been posted');
@@ -374,14 +384,54 @@ export async function deleteSighting(id: string, userId: string) {
   }
 }
 
+type BadgeCounts = { sightings: number; species: number; verified: number; sensitive: number };
+
+// badges are worked out from the counts every time, so there is nothing to keep in sync
+const BADGES: { code: string; earned: (c: BadgeCounts) => boolean }[] = [
+  { code: 'first_sighting', earned: (c) => c.sightings >= 1 },
+  { code: 'ten_species', earned: (c) => c.species >= 10 },
+  { code: 'twenty_five_species', earned: (c) => c.species >= 25 },
+  { code: 'first_verified', earned: (c) => c.verified >= 1 },
+  { code: 'rare_find', earned: (c) => c.sensitive >= 1 },
+];
+
 export async function getUserStats(userId: string) {
-  const [stats] = await db
+  const [counts] = await db
     .select({
       sightings: count(),
       species: countDistinct(sightings.speciesId),
+      verified: sql<number>`count(*) filter (where ${sightings.status} = 'verified')::int`,
+      sensitive: sql<number>`count(*) filter (where ${species.isSensitive})::int`,
     })
     .from(sightings)
+    .leftJoin(species, eq(species.id, sightings.speciesId))
     .where(eq(sightings.userId, userId));
 
-  return stats ?? { sightings: 0, species: 0 };
+  const c = counts ?? { sightings: 0, species: 0, verified: 0, sensitive: 0 };
+
+  return {
+    stats: { sightings: c.sightings, species: c.species },
+    badges: BADGES.map((badge) => ({ code: badge.code, earned: badge.earned(c) })),
+  };
+}
+
+// every species a user has logged, with when they first saw it
+export async function getLifeList(userId: string) {
+  return db
+    .select({
+      species: {
+        id: species.id,
+        commonName: species.commonName,
+        scientificName: species.scientificName,
+        group: species.group,
+      },
+      firstSeenAt: sql<Date>`min(${sightings.observedAt})`,
+      sightings: sql<number>`count(*)::int`,
+      verified: sql<boolean>`bool_or(${sightings.status} = 'verified')`,
+    })
+    .from(sightings)
+    .innerJoin(species, eq(species.id, sightings.speciesId))
+    .where(eq(sightings.userId, userId))
+    .groupBy(species.id)
+    .orderBy(species.group, species.commonName);
 }

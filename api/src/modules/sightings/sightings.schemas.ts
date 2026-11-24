@@ -51,6 +51,7 @@ export const filtersSchema = z.object({
     .transform((s) => (s ? s.split(',') : []))
     .pipe(z.array(z.enum(FILTER_GROUPS))),
   speciesId: z.coerce.number().int().positive().optional(),
+  status: z.enum(['needs_id', 'verified']).optional(),
   from: z.coerce.date().optional(),
   to: z.coerce.date().optional(),
 });
