@@ -2,7 +2,8 @@ import { useEffect } from 'react';
 import { Circle, CircleMarker, MapContainer, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import type { LatLng } from '../../types';
 
-const CHANDIGARH: LatLng = { lat: 30.7333, lng: 76.7794 };
+// all of india until a spot is picked
+const INDIA: LatLng = { lat: 22.5, lng: 79 };
 
 // the marker colour comes from css (.map-pin) so it follows light and dark mode
 const pinStyle = { className: 'map-pin', weight: 3, fillOpacity: 1 };
@@ -45,8 +46,8 @@ export function LocationPicker({
 }) {
   return (
     <MapContainer
-      center={value ?? CHANDIGARH}
-      zoom={value ? 15 : 12}
+      center={value ?? INDIA}
+      zoom={value ? 15 : 5}
       className="h-64 w-full cursor-crosshair rounded-xl border border-line"
     >
       <Tiles />

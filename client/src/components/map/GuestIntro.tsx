@@ -37,14 +37,19 @@ export function GuestIntro() {
       </button>
       <p className="font-semibold">Spot it. Share it. Name it.</p>
       <p className="mt-1 text-sm text-muted">
-        Log the wildlife you see around Chandigarh and let the community help identify it.
+        Log the wildlife you see around you and let the community help identify it.
       </p>
-      <Link
-        to="/signup"
-        className="mt-3 inline-block rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-accent-ink hover:bg-accent-hover"
-      >
-        Sign up
-      </Link>
+      <div className="mt-3 flex items-center gap-3">
+        <Link
+          to="/signup"
+          className="inline-block rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-accent-ink hover:bg-accent-hover"
+        >
+          Sign up
+        </Link>
+        <Link to="/about" className="text-sm font-medium text-accent hover:underline">
+          How it works
+        </Link>
+      </div>
     </div>
   );
 }
