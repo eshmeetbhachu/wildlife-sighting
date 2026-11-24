@@ -143,7 +143,7 @@ The weekly leaderboard (Monday to Sunday, India time) ranks people by distinct s
 | ml service         | Hugging Face Space (CPU) | 2 vCPU / 16 GB, sleeps after 48 h without use                    |
 | photos             | Cloudinary               | 25 credits a month                                               |
 
-If the ML service is asleep or missing, nothing breaks: suggestion chips and the wildlife check just don't run.
+If the ML service is asleep or missing, nothing breaks: suggestion chips and the wildlife check just don't run. Note that new Docker Spaces now need a Hugging Face PRO plan, so the live site currently runs without the ML service (leave `ML_SERVICE_URL` and `ML_API_KEY` empty on Render).
 
 1. **Neon:** create a project in the Singapore region. Copy the **pooled** connection string (ends in `sslmode=require`) for the API, and the **direct** one for backups. From your machine, create the tables and load the species list: `DATABASE_URL="<direct url>" pnpm db:migrate`, then `DATABASE_URL="<direct url>" pnpm db:seed`. After that the API applies new migrations itself on every start.
 2. **Upstash:** create a Redis database (Singapore) and copy its `rediss://` URL.

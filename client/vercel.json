@@ -1,8 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://wildlife-api.onrender.com/api/:path*" },
-    { "source": "/s/:id", "destination": "https://wildlife-api.onrender.com/s/:id" },
+    { "source": "/api/:path*", "destination": "https://wildlife-api-2bjq.onrender.com/api/:path*" },
+    { "source": "/s/:id", "destination": "https://wildlife-api-2bjq.onrender.com/s/:id" },
     { "source": "/((?!assets/).*)", "destination": "/index.html" }
   ],
   "headers": [
