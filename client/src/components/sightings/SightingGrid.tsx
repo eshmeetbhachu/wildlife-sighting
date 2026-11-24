@@ -1,14 +1,21 @@
 import type { ReactNode } from 'react';
 import { useSightingList } from '../../lib/queries';
+import type { Sighting } from '../../types';
 import { Button } from '../ui/Button';
 import { FormError } from '../ui/FormError';
 import { PageLoader } from '../ui/PageLoader';
 import { SightingCard } from './SightingCard';
 
+type SightingGridProps = {
+  username?: string;
+  status?: Sighting['status'];
+  empty: ReactNode;
+};
+
 // grid of sighting cards with a "load more" button, for everyone or a single user
-export function SightingGrid({ username, empty }: { username?: string; empty: ReactNode }) {
+export function SightingGrid({ username, status, empty }: SightingGridProps) {
   const { data, error, isPending, hasNextPage, fetchNextPage, isFetchingNextPage } =
-    useSightingList(username);
+    useSightingList(username, status);
 
   if (isPending) return <PageLoader />;
   if (error) return <FormError message={error.message} />;

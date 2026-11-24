@@ -91,6 +91,18 @@ The ML service only downloads images from `res.cloudinary.com`, so it can't be u
 
 BullMQ workers start with the API (`pnpm dev`) and use Redis. Alongside the suggestion worker, a nightly job (3am) deletes expired refresh tokens.
 
+### Community identification
+
+Every person has one vote (an identification) per sighting, and the poster's own pick counts as their vote. After each vote the sighting is recalculated in one transaction:
+
+- **Species**: the one with the most votes. A tie goes to whichever was suggested first.
+- **Verified**: that species has at least 2 votes and at least two thirds of all votes. So 2 of 2 or 2 of 3 is verified, and 1 of 1 is not.
+- **Public location**: recalculated as well, since the species may have become (or stopped being) a sensitive one.
+
+The model's suggestions are stored separately (`ml_suggestions`) and never count as a vote. `GET /api/stats/model` reports how often the model's top guess matched the verified species.
+
+The weekly leaderboard (Monday to Sunday, India time) ranks people by distinct species posted that week, then by number of sightings. Life lists and badges are worked out from existing sightings, so there is nothing extra to keep in sync.
+
 ## Useful scripts
 
 | Command             | What it does                                       |

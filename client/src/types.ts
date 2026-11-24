@@ -77,3 +77,52 @@ export type Viewport = {
   zoom: number;
   center: LatLng;
 };
+
+export type Badge = { code: string; earned: boolean };
+
+export type Profile<U = PublicUser> = {
+  user: U;
+  stats: UserStats;
+  badges: Badge[];
+};
+
+export type Identification = {
+  id: string;
+  createdAt: string;
+  user: { id: string; username: string };
+  species: Species;
+  isPoster: boolean;
+};
+
+export type Comment = {
+  id: string;
+  body: string;
+  createdAt: string;
+  user: { id: string; username: string };
+};
+
+export type LifeListEntry = {
+  species: Species;
+  firstSeenAt: string;
+  sightings: number;
+  verified: boolean;
+};
+
+export type LeaderboardEntry = {
+  rank: number;
+  user: { id: string; username: string };
+  species: number;
+  sightings: number;
+};
+
+export type Leaderboard = {
+  weekStart: string;
+  entries: LeaderboardEntry[];
+  me: LeaderboardEntry | null;
+};
+
+export type ModelStats = {
+  verified: number;
+  correct: number;
+  accuracy: number | null;
+};

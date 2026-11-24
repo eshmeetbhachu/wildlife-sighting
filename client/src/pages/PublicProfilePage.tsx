@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router';
 import { ProfileCard } from '../components/ProfileCard';
-import { SightingGrid } from '../components/sightings/SightingGrid';
+import { ProfileTabs } from '../components/profile/ProfileTabs';
 import { FormError } from '../components/ui/FormError';
 import { PageLoader } from '../components/ui/PageLoader';
 import { ApiError } from '../lib/api';
@@ -27,15 +27,12 @@ export function PublicProfilePage() {
 
   return (
     <div className="space-y-8">
-      <ProfileCard user={data.user} stats={data.stats} />
+      <ProfileCard user={data.user} stats={data.stats} badges={data.badges} />
 
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold">Sightings</h2>
-        <SightingGrid
-          username={data.user.username}
-          empty={<p className="text-sm text-muted">No sightings yet.</p>}
-        />
-      </section>
+      <ProfileTabs
+        username={data.user.username}
+        empty={<p className="text-sm text-muted">No sightings yet.</p>}
+      />
     </div>
   );
 }

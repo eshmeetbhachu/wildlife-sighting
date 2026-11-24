@@ -24,6 +24,13 @@ export function Layout() {
             <NavLink to="/sightings" end className={navLinkClass}>
               Sightings
             </NavLink>
+            {/* on phones it lives in the user menu, there isn't room in the bar */}
+            <NavLink
+              to="/leaderboard"
+              className={(state) => `hidden sm:block ${navLinkClass(state)}`}
+            >
+              Leaderboard
+            </NavLink>
           </div>
 
           {/* nothing on the right until we know if the visitor is logged in, avoids a flicker */}

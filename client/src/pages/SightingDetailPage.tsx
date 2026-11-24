@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
+import { CommentsPanel } from '../components/community/CommentsPanel';
+import { IdentificationsPanel } from '../components/community/IdentificationsPanel';
 import { LocationMap } from '../components/sightings/maps';
 import { StatusBadge } from '../components/sightings/StatusBadge';
 import { Button } from '../components/ui/Button';
@@ -92,7 +94,18 @@ export function SightingDetailPage() {
           </blockquote>
         )}
 
-        {sighting.isOwner && <DeleteSighting sighting={sighting} />}
+        <hr className="border-line" />
+        <IdentificationsPanel sighting={sighting} />
+
+        <hr className="border-line" />
+        <CommentsPanel sightingId={sighting.id} />
+
+        {sighting.isOwner && (
+          <>
+            <hr className="border-line" />
+            <DeleteSighting sighting={sighting} />
+          </>
+        )}
       </section>
     </div>
   );

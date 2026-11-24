@@ -6,15 +6,19 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import type {
+  Comment,
   CurrentUser,
+  Identification,
   LatLng,
+  Leaderboard,
+  LifeListEntry,
   MapView,
+  ModelStats,
   NearbySighting,
   Page,
-  PublicUser,
+  Profile,
   Sighting,
   Species,
-  UserStats,
   Viewport,
 } from '../types';
 import { apiFetch } from './api';
@@ -23,23 +27,26 @@ import type { UploadedPhoto } from './photo';
 export const queryKeys = {
   sightings: ['sightings'] as const,
   map: ['map'] as const,
-  sightingList: (username?: string) => ['sightings', 'list', username ?? 'everyone'] as const,
+  sightingList: (username?: string, status?: Sighting['status']) =>
+    ['sightings', 'list', username ?? 'everyone', status ?? 'all'] as const,
   sighting: (id: string) => ['sightings', 'detail', id] as const,
   users: ['users'] as const,
   me: ['users', 'me'] as const,
   user: (username: string) => ['users', 'profile', username] as const,
 };
 
-// everyone's sightings, or one user's when a username is given
-export function useSightingList(username?: string) {
+// everyone's sightings, or one user's when a username is given; optionally only "needs id" ones
+export function useSightingList(username?: string, status?: Sighting['status']) {
   const path = username ? `/users/${encodeURIComponent(username)}/sightings` : '/sightings';
 
   return useInfiniteQuery({
-    queryKey: queryKeys.sightingList(username),
-    queryFn: ({ pageParam }) =>
-      apiFetch<Page<Sighting>>(
-        pageParam ? `${path}?cursor=${encodeURIComponent(pageParam)}` : path,
-      ),
+    queryKey: queryKeys.sightingList(username, status),
+    queryFn: ({ pageParam }) => {
+      const params = new URLSearchParams();
+      if (status) params.set('status', status);
+      if (pageParam) params.set('cursor', pageParam);
+      return apiFetch<Page<Sighting>>(`${path}?${params}`);
+    },
     initialPageParam: null as string | null,
     getNextPageParam: (lastPage) => lastPage.nextCursor,
   });
@@ -95,15 +102,117 @@ export function useDeleteSighting() {
 export function useMe() {
   return useQuery({
     queryKey: queryKeys.me,
-    queryFn: () => apiFetch<{ user: CurrentUser; stats: UserStats }>('/users/me'),
+    queryFn: () => apiFetch<Profile<CurrentUser>>('/users/me'),
   });
 }
 
 export function useUserProfile(username: string) {
   return useQuery({
     queryKey: queryKeys.user(username),
+    queryFn: () => apiFetch<Profile>(`/users/${encodeURIComponent(username)}`),
+  });
+}
+
+export function useLifeList(username: string) {
+  return useQuery({
+    queryKey: ['users', 'life-list', username],
     queryFn: () =>
-      apiFetch<{ user: PublicUser; stats: UserStats }>(`/users/${encodeURIComponent(username)}`),
+      apiFetch<{ lifeList: LifeListEntry[] }>(
+        `/users/${encodeURIComponent(username)}/life-list`,
+      ).then((d) => d.lifeList),
+  });
+}
+
+export function useIdentifications(sightingId: string) {
+  return useQuery({
+    queryKey: ['identifications', sightingId],
+    queryFn: () =>
+      apiFetch<{ identifications: Identification[] }>(
+        `/sightings/${sightingId}/identifications`,
+      ).then((d) => d.identifications),
+  });
+}
+
+type VoteResult = { sighting: Sighting; identifications: Identification[] };
+
+// a vote can change the sighting's species and status, so everything showing it is refreshed
+export function useVote(sightingId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (speciesId: number | null) =>
+      speciesId === null
+        ? apiFetch<VoteResult>(`/sightings/${sightingId}/identifications`, { method: 'DELETE' })
+        : apiFetch<VoteResult>(`/sightings/${sightingId}/identifications`, {
+            method: 'PUT',
+            body: { speciesId },
+          }),
+    onSuccess: ({ sighting, identifications }) => {
+      queryClient.setQueryData(queryKeys.sighting(sightingId), sighting);
+      queryClient.setQueryData(['identifications', sightingId], identifications);
+      queryClient.invalidateQueries({ queryKey: queryKeys.sightings });
+      queryClient.invalidateQueries({ queryKey: queryKeys.map });
+      queryClient.invalidateQueries({ queryKey: queryKeys.users });
+      queryClient.invalidateQueries({ queryKey: ['leaderboard'] });
+      queryClient.invalidateQueries({ queryKey: ['stats'] });
+    },
+  });
+}
+
+export function useComments(sightingId: string) {
+  return useQuery({
+    queryKey: ['comments', sightingId],
+    queryFn: () =>
+      apiFetch<{ comments: Comment[] }>(`/sightings/${sightingId}/comments`).then(
+        (d) => d.comments,
+      ),
+  });
+}
+
+export function useAddComment(sightingId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (body: string) =>
+      apiFetch<{ comment: Comment }>(`/sightings/${sightingId}/comments`, {
+        method: 'POST',
+        body: { body },
+      }).then((d) => d.comment),
+    onSuccess: (comment) => {
+      queryClient.setQueryData<Comment[]>(['comments', sightingId], (old = []) => [
+        ...old,
+        comment,
+      ]);
+    },
+  });
+}
+
+export function useDeleteComment(sightingId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (commentId: string) =>
+      apiFetch(`/sightings/${sightingId}/comments/${commentId}`, { method: 'DELETE' }),
+    onSuccess: (_data, commentId) => {
+      queryClient.setQueryData<Comment[]>(['comments', sightingId], (old = []) =>
+        old.filter((c) => c.id !== commentId),
+      );
+    },
+  });
+}
+
+export function useLeaderboard() {
+  return useQuery({
+    queryKey: ['leaderboard'],
+    queryFn: () => apiFetch<Leaderboard>('/leaderboard'),
+  });
+}
+
+export function useModelStats() {
+  return useQuery({
+    queryKey: ['stats', 'model'],
+    queryFn: () => apiFetch<ModelStats>('/stats/model'),
+    staleTime: 5 * 60_000,
   });
 }
 

@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { ProfileCard } from '../components/ProfileCard';
-import { SightingGrid } from '../components/sightings/SightingGrid';
+import { ProfileTabs } from '../components/profile/ProfileTabs';
 import { FormError } from '../components/ui/FormError';
 import { PageLoader } from '../components/ui/PageLoader';
 import { useMe } from '../lib/queries';
@@ -14,22 +14,24 @@ export function ProfilePage() {
 
   return (
     <div className="space-y-8">
-      <ProfileCard user={data.user} stats={data.stats} email={data.user.email} />
+      <ProfileCard
+        user={data.user}
+        stats={data.stats}
+        badges={data.badges}
+        email={data.user.email}
+      />
 
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold">Your sightings</h2>
-        <SightingGrid
-          username={data.user.username}
-          empty={
-            <p className="text-sm text-muted">
-              Nothing yet.{' '}
-              <Link to="/sightings/new" className="font-medium text-accent hover:underline">
-                Post your first sighting
-              </Link>
-            </p>
-          }
-        />
-      </section>
+      <ProfileTabs
+        username={data.user.username}
+        empty={
+          <p className="text-sm text-muted">
+            Nothing yet.{' '}
+            <Link to="/sightings/new" className="font-medium text-accent hover:underline">
+              Post your first sighting
+            </Link>
+          </p>
+        }
+      />
     </div>
   );
 }

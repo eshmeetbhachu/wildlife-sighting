@@ -1,4 +1,5 @@
-import type { PublicUser, UserStats } from '../types';
+import type { Badge, PublicUser, UserStats } from '../types';
+import { BadgeList } from './profile/BadgeList';
 import { Avatar } from './ui/Avatar';
 
 const joinedFormat = new Intl.DateTimeFormat(undefined, { month: 'short', year: 'numeric' });
@@ -6,11 +7,12 @@ const joinedFormat = new Intl.DateTimeFormat(undefined, { month: 'short', year: 
 type ProfileCardProps = {
   user: PublicUser;
   stats: UserStats;
+  badges: Badge[];
   // only passed on your own profile
   email?: string;
 };
 
-export function ProfileCard({ user, stats, email }: ProfileCardProps) {
+export function ProfileCard({ user, stats, badges, email }: ProfileCardProps) {
   return (
     <section className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
       <div className="flex items-center gap-4">
@@ -29,6 +31,10 @@ export function ProfileCard({ user, stats, email }: ProfileCardProps) {
         <Stat label="Sightings" value={stats.sightings} />
         <Stat label="Species" value={stats.species} />
       </dl>
+
+      <div className="mt-5">
+        <BadgeList badges={badges} />
+      </div>
     </section>
   );
 }
