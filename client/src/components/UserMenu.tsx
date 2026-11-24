@@ -69,6 +69,16 @@ export function UserMenu({ user }: { user: CurrentUser }) {
           >
             Leaderboard
           </Link>
+          {user.role === 'admin' && (
+            <Link
+              to="/admin/reports"
+              role="menuitem"
+              className={itemClass}
+              onClick={() => setOpen(false)}
+            >
+              Reports
+            </Link>
+          )}
           <button role="menuitem" className={itemClass} onClick={handleLogout}>
             Log out
           </button>

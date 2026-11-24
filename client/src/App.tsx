@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router';
 import { GuestOnly, RequireAuth } from './auth/route-guards';
 import { Layout } from './components/Layout';
+import { AdminReportsPage } from './pages/AdminReportsPage';
 import { LeaderboardPage } from './pages/LeaderboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { MapPage } from './pages/MapPage';
@@ -30,6 +31,7 @@ export default function App() {
         <Route element={<RequireAuth />}>
           <Route path="profile" element={<ProfilePage />} />
           <Route path="sightings/new" element={<NewSightingPage />} />
+          <Route path="admin/reports" element={<AdminReportsPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

@@ -24,6 +24,16 @@ export function SuggestionChips({ state, selectedId, onPick }: SuggestionChipsPr
     return <p className="text-xs text-muted">Species suggestions aren't available right now.</p>;
   }
 
+  // a gentle heads-up, posting still works and an admin takes a look
+  if (state.notWildlife) {
+    return (
+      <p className="rounded-lg bg-accent-soft px-3 py-2 text-xs">
+        This photo looks like {state.notWildlife}, not an animal. You can still post it, but it will
+        be reviewed.
+      </p>
+    );
+  }
+
   const [top] = state.suggestions;
 
   if (!top || top.confidence < MIN_TOP_CONFIDENCE) {

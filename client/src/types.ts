@@ -6,6 +6,7 @@ export type PublicUser = {
 
 export type CurrentUser = PublicUser & {
   email: string;
+  role: 'user' | 'admin';
 };
 
 export type Session = {
@@ -44,6 +45,37 @@ export type Sighting = {
   isOwner: boolean;
   // the model's top guess, only included on the detail page
   modelSuggestion?: SpeciesSuggestion | null;
+  // e.g. "a screenshot" when the model thinks the photo shows no animal
+  photoFlag: string | null;
+  // hidden after reports; only the owner and admins can still open it
+  hidden: boolean;
+};
+
+export type ReportReason = 'not_wildlife' | 'inappropriate' | 'spam' | 'wrong_location';
+
+export type ReportCount = { reason: ReportReason; count: number };
+
+export type ModerationQueue = {
+  sightings: {
+    id: string;
+    thumbnailUrl: string;
+    photoFlag: string | null;
+    hidden: boolean;
+    createdAt: string;
+    user: { username: string };
+    speciesName: string | null;
+    reports: ReportCount[];
+  }[];
+  comments: {
+    id: string;
+    sightingId: string;
+    body: string;
+    hidden: boolean;
+    createdAt: string;
+    user: { username: string };
+    speciesName: string | null;
+    reports: ReportCount[];
+  }[];
 };
 
 export type SpeciesSuggestion = {

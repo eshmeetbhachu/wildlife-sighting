@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
+import { useAuth } from '../auth/auth-context';
 import { CommentsPanel } from '../components/community/CommentsPanel';
 import { IdentificationsPanel } from '../components/community/IdentificationsPanel';
+import { ReportButton } from '../components/community/ReportButton';
 import { LocationMap } from '../components/sightings/maps';
 import { StatusBadge } from '../components/sightings/StatusBadge';
 import { Button } from '../components/ui/Button';
@@ -14,6 +16,7 @@ import type { Sighting } from '../types';
 
 export function SightingDetailPage() {
   const { id = '' } = useParams();
+  const { user } = useAuth();
   const { data: sighting, error, isPending } = useSighting(id);
 
   if (isPending) return <PageLoader />;
@@ -47,6 +50,18 @@ export function SightingDetailPage() {
       />
 
       <section className="space-y-5 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+        {sighting.hidden && (
+          <p className="rounded-lg border border-danger/30 px-3 py-2 text-sm">
+            This sighting is hidden after several reports. An admin will review it, until then only
+            you can see it.
+          </p>
+        )}
+        {sighting.photoFlag && !sighting.hidden && (
+          <p className="rounded-lg bg-accent-soft px-3 py-2 text-xs">
+            Photo may not show wildlife (it looks like {sighting.photoFlag}).
+          </p>
+        )}
+
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={sighting.status} />
@@ -105,6 +120,12 @@ export function SightingDetailPage() {
             <hr className="border-line" />
             <DeleteSighting sighting={sighting} />
           </>
+        )}
+
+        {user && !sighting.isOwner && !sighting.hidden && (
+          <div className="text-right">
+            <ReportButton sightingId={sighting.id} />
+          </div>
         )}
       </section>
     </div>

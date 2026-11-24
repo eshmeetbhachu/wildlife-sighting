@@ -14,9 +14,11 @@ import type {
   LifeListEntry,
   MapView,
   ModelStats,
+  ModerationQueue,
   NearbySighting,
   Page,
   Profile,
+  ReportReason,
   Sighting,
   Species,
   Viewport,
@@ -276,5 +278,45 @@ export function useSpecies(id: number | null) {
     queryFn: () => apiFetch<{ species: Species }>(`/species/${id}`).then((d) => d.species),
     enabled: id !== null,
     staleTime: Infinity,
+  });
+}
+
+type ReportTarget = { sightingId: string; commentId?: string };
+
+export function useReport() {
+  return useMutation({
+    mutationFn: ({ sightingId, commentId, reason }: ReportTarget & { reason: ReportReason }) =>
+      apiFetch(
+        commentId
+          ? `/sightings/${sightingId}/comments/${commentId}/report`
+          : `/sightings/${sightingId}/report`,
+        { method: 'POST', body: { reason } },
+      ),
+  });
+}
+
+export function useModerationQueue() {
+  return useQuery({
+    queryKey: ['admin', 'reports'],
+    queryFn: () => apiFetch<ModerationQueue>('/admin/reports'),
+  });
+}
+
+type ModerationAction = {
+  kind: 'sightings' | 'comments';
+  id: string;
+  action: 'restore' | 'delete';
+};
+
+// restoring or deleting changes what everyone sees, so every list is refetched
+export function useModerate() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ kind, id, action }: ModerationAction) =>
+      action === 'restore'
+        ? apiFetch(`/admin/${kind}/${id}/restore`, { method: 'POST' })
+        : apiFetch(`/admin/${kind}/${id}`, { method: 'DELETE' }),
+    onSuccess: () => queryClient.invalidateQueries(),
   });
 }

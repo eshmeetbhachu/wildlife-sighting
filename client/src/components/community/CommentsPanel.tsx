@@ -5,6 +5,7 @@ import { timeAgo } from '../../lib/format';
 import { useAddComment, useComments, useDeleteComment } from '../../lib/queries';
 import { Button } from '../ui/Button';
 import { FormError } from '../ui/FormError';
+import { ReportButton } from './ReportButton';
 
 const MAX_LENGTH = 1000;
 
@@ -32,7 +33,7 @@ export function CommentsPanel({ sightingId }: { sightingId: string }) {
         <ul className="space-y-3">
           {comments.map((comment) => (
             <li key={comment.id} className="text-sm">
-              <p className="text-xs text-muted">
+              <div className="text-xs text-muted">
                 <Link
                   to={`/u/${comment.user.username}`}
                   className="font-medium text-ink hover:underline"
@@ -48,7 +49,10 @@ export function CommentsPanel({ sightingId }: { sightingId: string }) {
                     Delete
                   </button>
                 )}
-              </p>
+                {user && comment.user.id !== user.id && (
+                  <ReportButton sightingId={sightingId} commentId={comment.id} className="ml-2" />
+                )}
+              </div>
               <p className="mt-0.5 whitespace-pre-line">{comment.body}</p>
             </li>
           ))}
