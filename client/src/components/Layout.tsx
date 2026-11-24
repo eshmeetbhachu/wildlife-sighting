@@ -72,6 +72,14 @@ export function Layout() {
           <Outlet />
         </Suspense>
       </main>
+
+      {!fullBleed && (
+        <footer className="mx-auto max-w-5xl px-4 pb-10 text-sm text-muted">
+          <Link to="/about" className="hover:text-ink hover:underline">
+            About &amp; privacy
+          </Link>
+        </footer>
+      )}
     </div>
   );
 }

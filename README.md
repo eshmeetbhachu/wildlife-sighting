@@ -45,11 +45,13 @@ Photos go straight from the browser to Cloudinary. Create a free account at clou
 
 ### Species list
 
-The species are in [api/src/db/seed/species-data.ts](api/src/db/seed/species-data.ts). Edit the file and run `pnpm db:seed` again. Existing species are updated, not duplicated.
+About 350 common species from across India (birds, mammals, reptiles, amphibians, insects and a few others), each with a short description shown on the map's side panel and on sighting pages. They live in [api/src/db/seed/species/](api/src/db/seed/species/), one file per group. Edit them and run `pnpm db:seed` again. Existing species are updated, not duplicated. Species marked `isSensitive` only ever show an approximate location to other people.
+
+The ML model can only suggest names from this list. In a test on 75 real iNaturalist photos, its first guess was right 81% of the time and the right answer was in its top 3 suggestions 91% of the time.
 
 ### Demo data for the map
 
-`pnpm db:seed:demo` adds 2,000 fake sightings around Chandigarh (owned by a `demo_naturalist` user) so clustering and filters can be tried locally. They reuse photos you've already uploaded, or a grey placeholder if there are none. `pnpm db:seed:demo --clear` removes them all. It refuses to run in production.
+`pnpm db:seed:demo` adds 150 fake sightings around real nature spots in Chandigarh, Delhi, Bharatpur, Mumbai and Bengaluru (owned by a `demo_naturalist` user), mostly of everyday species. Use `--count 2000` to test clustering with more. They reuse photos you've already uploaded, or a grey placeholder if there are none. `pnpm db:seed:demo --clear` removes them all. It refuses to run in production.
 
 ### Exact and public locations
 
@@ -152,9 +154,15 @@ If the ML service is asleep or missing, nothing breaks: suggestion chips and the
    ```
    In the Space settings, add a secret `ML_API_KEY` (any long random string). The first build downloads the models and takes a while. The URL is `https://<your-name>-wildlife-ml.hf.space`.
 4. **Render:** New > Blueprint > pick this repo (it reads [render.yaml](render.yaml)). Fill in the values it asks for: the Neon and Upstash URLs, Cloudinary keys, the Space URL and the same `ML_API_KEY`. Leave `CLIENT_URL` for the next step. If the name `wildlife-api` is taken, Render picks another URL. Put that URL in [client/vercel.json](client/vercel.json).
-5. **Vercel:** import the repo with **client** as the root directory (framework: Vite). Copy the site URL into `CLIENT_URL` on Render and redeploy the API.
+5. **Vercel:** import the repo with **client** as the root directory (framework: Vite). Add an environment variable `VITE_SITE_URL` set to the site address (for example `https://wildlife-map.vercel.app`, with no slash at the end), which the link previews need. Copy the same address into `CLIENT_URL` on Render and redeploy the API. If Render gave the API a different name, also update both Render addresses in `client/vercel.json`.
 6. **First admin:** sign up on the live site, then run `DATABASE_URL="<pooled url>" pnpm make-admin <username>` from your machine. Challenges are created the same way.
 7. **Backups:** make the GitHub repo private, then add a `DATABASE_URL` secret (Neon's direct URL). [backup.yml](.github/workflows/backup.yml) dumps the database every night and keeps 7 days. Restore with `pg_restore --no-owner -d "<url>" wildlife.dump`.
+
+**Keeping it awake (recommended before you share the link):** create a free monitor on [UptimeRobot](https://uptimerobot.com) that opens `https://<your-site>/api/health` every 10 minutes. That stops Render putting the API to sleep, so the first visitor from a shared post doesn't wait a minute. One always-on service fits in Render's 750 free hours a month, and Redis use stays far below Upstash's limit.
+
+### Sharing
+
+The Share button on a sighting shares a `/s/<id>` link. Vercel passes it to the API, which answers with link-preview tags (the photo, the species and who spotted it, never the location) and sends people straight on to the sighting. The site itself uses `client/public/og.png` as its preview image. To check a preview before posting, paste the link into WhatsApp or X's post composer.
 
 The API refuses to start in production if the Cloudinary keys are placeholders or `CLIENT_URL` isn't https. Vercel adds a Content Security Policy that only allows images from Cloudinary and OpenStreetMap. If you add another image or tile host, add it to `img-src` in `client/vercel.json`.
 
