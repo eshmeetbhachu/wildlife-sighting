@@ -11,7 +11,8 @@
     "db:migrate": "drizzle-kit migrate",
     "test": "vitest run",
     "test:watch": "vitest",
-    "db:seed": "tsx src/db/seed/index.ts"
+    "db:seed": "tsx src/db/seed/index.ts",
+    "db:seed:demo": "tsx src/db/seed/demo.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

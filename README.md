@@ -47,6 +47,14 @@ Photos go straight from the browser to Cloudinary. Create a free account at clou
 
 The species are in [api/src/db/seed/species-data.ts](api/src/db/seed/species-data.ts). Edit the file and run `pnpm db:seed` again. Existing species are updated, not duplicated.
 
+### Demo data for the map
+
+`pnpm db:seed:demo` adds 2,000 fake sightings around Chandigarh (owned by a `demo_naturalist` user) so clustering and filters can be tried locally. They reuse photos you've already uploaded, or a grey placeholder if there are none. `pnpm db:seed:demo --clear` removes them all. It refuses to run in production.
+
+### Exact and public locations
+
+Each sighting stores two points: `location` (exact, only shown to the person who posted it) and `public_location` (snapped to a ~3 km grid for sensitive species, exact for everything else). Every public search (the map, area lists, near me) runs on `public_location`, so tightening a search around a sensitive sighting can't reveal its real spot.
+
 ### Writing migrations with PostGIS columns
 
 drizzle-kit wraps the PostGIS type in quotes (`"geography(Point, 4326)"`), which Postgres rejects. After `pnpm db:generate`, remove those quotes in the new `.sql` file before running `pnpm db:migrate`.
@@ -72,16 +80,17 @@ uvicorn app.main:app --reload --port 8000
 
 ## Useful scripts
 
-| Command            | What it does                            |
-| ------------------ | --------------------------------------- |
-| `pnpm dev`         | runs the client and the api together    |
-| `pnpm lint`        | eslint over the whole repo              |
-| `pnpm typecheck`   | typescript checks for client and api    |
-| `pnpm test`        | runs the api tests                      |
-| `pnpm format`      | formats code with prettier              |
-| `pnpm db:generate` | creates a migration from schema changes |
-| `pnpm db:migrate`  | applies pending migrations              |
-| `pnpm db:seed`     | adds or updates the species list        |
+| Command             | What it does                                       |
+| ------------------- | -------------------------------------------------- |
+| `pnpm dev`          | runs the client and the api together               |
+| `pnpm lint`         | eslint over the whole repo                         |
+| `pnpm typecheck`    | typescript checks for client and api               |
+| `pnpm test`         | runs the api tests                                 |
+| `pnpm format`       | formats code with prettier                         |
+| `pnpm db:generate`  | creates a migration from schema changes            |
+| `pnpm db:migrate`   | applies pending migrations                         |
+| `pnpm db:seed`      | adds or updates the species list                   |
+| `pnpm db:seed:demo` | adds 2,000 fake sightings (`--clear` removes them) |
 
 ## Ports
 
