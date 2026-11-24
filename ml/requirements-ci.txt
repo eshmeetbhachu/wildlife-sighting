@@ -1,0 +1,6 @@
+# the tests swap the model for a fake one, so ci skips the heavy torch install
+fastapi==0.165.0
+pillow==13.0.0
+httpx==0.28.1
+pytest==9.2.0
+ruff==0.17.6
