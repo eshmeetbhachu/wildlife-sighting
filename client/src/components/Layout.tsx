@@ -1,21 +1,37 @@
-import { Link, Outlet } from 'react-router';
+import { Link, NavLink, Outlet } from 'react-router';
 import { useAuth } from '../auth/auth-context';
 import { Logo } from './Logo';
 import { UserMenu } from './UserMenu';
+
+const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+  `rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent-soft ${isActive ? 'text-accent' : ''}`;
 
 export function Layout() {
   const { user, loading } = useAuth();
 
   return (
     <div className="min-h-dvh">
-      <header className="border-b border-line bg-surface/80 backdrop-blur">
-        <nav className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
-          <Logo />
+      <header className="relative z-10 border-b border-line bg-surface/80 backdrop-blur">
+        <nav className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-4">
+          <div className="flex items-center gap-2 sm:gap-4">
+            <Logo />
+            <NavLink to="/sightings" end className={navLinkClass}>
+              Sightings
+            </NavLink>
+          </div>
 
           {/* nothing on the right until we know if the visitor is logged in, avoids a flicker */}
           {!loading &&
             (user ? (
-              <UserMenu user={user} />
+              <div className="flex items-center gap-1">
+                <Link
+                  to="/sightings/new"
+                  className="rounded-lg bg-accent px-3 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover"
+                >
+                  + Add
+                </Link>
+                <UserMenu user={user} />
+              </div>
             ) : (
               <div className="flex items-center gap-1">
                 <Link

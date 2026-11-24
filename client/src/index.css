@@ -56,3 +56,20 @@
     -webkit-font-smoothing: antialiased;
   }
 }
+
+/* leaflet uses high z-indexes inside the map, this keeps them from covering menus and dropdowns */
+.leaflet-container {
+  z-index: 0;
+  font-family: inherit;
+}
+
+.map-pin {
+  fill: var(--accent);
+  stroke: #ffffff;
+}
+
+.map-area {
+  fill: var(--accent);
+  fill-opacity: 0.2;
+  stroke: var(--accent);
+}

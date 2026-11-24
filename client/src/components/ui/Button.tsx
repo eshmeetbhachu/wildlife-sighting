@@ -1,13 +1,14 @@
 import type { ButtonHTMLAttributes } from 'react';
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: 'primary' | 'ghost';
+  variant?: 'primary' | 'ghost' | 'danger';
   loading?: boolean;
 };
 
 const variants = {
   primary: 'bg-accent text-accent-ink hover:bg-accent-hover',
   ghost: 'text-ink hover:bg-accent-soft',
+  danger: 'bg-danger text-canvas hover:opacity-90',
 };
 
 export function Button({

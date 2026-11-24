@@ -1,12 +1,18 @@
-import type { PublicUser } from '../types';
+import type { PublicUser, UserStats } from '../types';
 import { Avatar } from './ui/Avatar';
 
 const joinedFormat = new Intl.DateTimeFormat(undefined, { month: 'short', year: 'numeric' });
 
-// shared by your own profile and other people's, email is only passed for your own
-export function ProfileCard({ user, email }: { user: PublicUser; email?: string }) {
+type ProfileCardProps = {
+  user: PublicUser;
+  stats: UserStats;
+  // only passed on your own profile
+  email?: string;
+};
+
+export function ProfileCard({ user, stats, email }: ProfileCardProps) {
   return (
-    <section className="mx-auto max-w-xl rounded-2xl border border-line bg-surface p-6 sm:p-8">
+    <section className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
       <div className="flex items-center gap-4">
         <Avatar username={user.username} size="lg" />
 
@@ -19,10 +25,9 @@ export function ProfileCard({ user, email }: { user: PublicUser; email?: string 
         </div>
       </div>
 
-      {/* real numbers arrive once sightings exist */}
-      <dl className="mt-6 grid grid-cols-2 gap-3">
-        <Stat label="Sightings" value={0} />
-        <Stat label="Species" value={0} />
+      <dl className="mt-6 grid grid-cols-2 gap-3 sm:max-w-sm">
+        <Stat label="Sightings" value={stats.sightings} />
+        <Stat label="Species" value={stats.species} />
       </dl>
     </section>
   );

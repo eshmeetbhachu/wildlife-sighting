@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { apiFetch, refreshSession, setAccessToken, setSessionLostHandler } from '../lib/api';
 import type { CurrentUser, Session } from '../types';
@@ -16,10 +17,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setLoading(false));
   }, []);
 
-  const startSession = useCallback((session: Session) => {
-    setAccessToken(session.accessToken);
-    setUser(session.user);
-  }, []);
+  const queryClient = useQueryClient();
+
+  // cached data depends on who is logged in (like "isOwner"), so it is dropped when that changes
+  const startSession = useCallback(
+    (session: Session) => {
+      setAccessToken(session.accessToken);
+      setUser(session.user);
+      queryClient.clear();
+    },
+    [queryClient],
+  );
 
   const login = useCallback(
     async (input: LoginInput) => {
@@ -40,7 +48,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await apiFetch('/auth/logout', { method: 'POST' }).catch(() => {});
     setAccessToken(null);
     setUser(null);
-  }, []);
+    queryClient.clear();
+  }, [queryClient]);
 
   const value = useMemo(
     () => ({ user, loading, login, signup, logout }),

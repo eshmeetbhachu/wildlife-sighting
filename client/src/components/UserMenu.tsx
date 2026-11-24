@@ -47,7 +47,7 @@ export function UserMenu({ user }: { user: CurrentUser }) {
         className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium hover:bg-accent-soft"
       >
         <Avatar username={user.username} />
-        <span>@{user.username}</span>
+        <span className="hidden sm:inline">@{user.username}</span>
         <svg viewBox="0 0 20 20" className="size-4 text-muted" fill="currentColor" aria-hidden>
           <path d="M5.5 7.5 10 12l4.5-4.5" stroke="currentColor" strokeWidth="1.5" fill="none" />
         </svg>
