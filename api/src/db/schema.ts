@@ -1,4 +1,15 @@
-import { index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import {
+  boolean,
+  index,
+  integer,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core';
+import { geographyPoint } from './geography.js';
 
 export const users = pgTable('users', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -28,4 +39,58 @@ export const refreshTokens = pgTable(
   (table) => [index('refresh_tokens_user_id_idx').on(table.userId)],
 );
 
+export const speciesGroup = pgEnum('species_group', [
+  'bird',
+  'mammal',
+  'reptile',
+  'amphibian',
+  'insect',
+  'other',
+]);
+
+export const species = pgTable('species', {
+  id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+  commonName: text('common_name').notNull(),
+  // also the key used to match the ml model's answers in phase 4
+  scientificName: text('scientific_name').notNull().unique(),
+  group: speciesGroup('group').notNull(),
+  // sensitive species only show an approximate location to other people
+  isSensitive: boolean('is_sensitive').notNull().default(false),
+});
+
+export const sightingStatus = pgEnum('sighting_status', ['needs_id', 'verified']);
+export const locationSource = pgEnum('location_source', ['exif', 'manual']);
+
+export const sightings = pgTable(
+  'sightings',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    // null means the poster wasn't sure what it was
+    speciesId: integer('species_id').references(() => species.id),
+    status: sightingStatus('status').notNull().default('needs_id'),
+    photoPublicId: text('photo_public_id').notNull().unique(),
+    photoUrl: text('photo_url').notNull(),
+    photoWidth: integer('photo_width').notNull(),
+    photoHeight: integer('photo_height').notNull(),
+    location: geographyPoint('location').notNull(),
+    locationSource: locationSource('location_source').notNull(),
+    observedAt: timestamp('observed_at', { withTimezone: true }).notNull(),
+    note: text('note'),
+    // millisecond precision so it round-trips through js dates exactly (needed for the list cursor)
+    createdAt: timestamp('created_at', { withTimezone: true, precision: 3 })
+      .notNull()
+      .default(sql`now()`),
+  },
+  (table) => [
+    index('sightings_location_idx').using('gist', table.location),
+    index('sightings_created_at_idx').on(table.createdAt.desc(), table.id.desc()),
+    index('sightings_user_id_idx').on(table.userId),
+  ],
+);
+
 export type User = typeof users.$inferSelect;
+export type Species = typeof species.$inferSelect;
+export type Sighting = typeof sightings.$inferSelect;
