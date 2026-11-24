@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { parse } from '../../lib/validation.js';
 import { optionalAuth } from '../../middleware/optional-auth.js';
 import { requireAuth } from '../../middleware/require-auth.js';
+import { limits } from '../../middleware/rate-limit.js';
 import { createSightingSchema, listQuerySchema, nearbyQuerySchema } from './sightings.schemas.js';
 import {
   createSighting,
@@ -30,7 +31,7 @@ sightingsRouter.get('/:id', optionalAuth, async (req, res) => {
   res.json({ sighting: await getSighting(String(req.params.id), req.userId) });
 });
 
-sightingsRouter.post('/', requireAuth, async (req, res) => {
+sightingsRouter.post('/', requireAuth, limits.sighting, async (req, res) => {
   const input = parse(createSightingSchema, req.body);
 
   res.status(201).json({ sighting: await createSighting(req.userId!, input) });

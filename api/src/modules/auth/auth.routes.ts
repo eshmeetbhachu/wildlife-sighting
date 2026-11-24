@@ -3,7 +3,7 @@ import { env } from '../../config/env.js';
 import type { User } from '../../db/schema.js';
 import { AppError } from '../../lib/errors.js';
 import { parse } from '../../lib/validation.js';
-import { loginLimiter } from '../../middleware/rate-limit.js';
+import { limits } from '../../middleware/rate-limit.js';
 import { findUserById, toCurrentUser } from '../users/users.service.js';
 import { loginSchema, registerSchema } from './auth.schemas.js';
 import {
@@ -35,14 +35,14 @@ function sendSession(res: Response, user: User, tokens: Tokens, status = 200) {
 
 export const authRouter = Router();
 
-authRouter.post('/register', async (req, res) => {
+authRouter.post('/register', limits.signup, async (req, res) => {
   const input = parse(registerSchema, req.body);
   const user = await registerUser(input);
 
   sendSession(res, user, await issueTokens(user.id), 201);
 });
 
-authRouter.post('/login', loginLimiter, async (req, res) => {
+authRouter.post('/login', limits.login, async (req, res) => {
   const input = parse(loginSchema, req.body);
   const user = await authenticate(input);
 

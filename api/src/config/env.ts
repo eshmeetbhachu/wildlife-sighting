@@ -22,10 +22,36 @@ const envSchema = z.object({
   CLOUDINARY_API_KEY: z.string().min(1),
   CLOUDINARY_API_SECRET: z.string().min(1),
   ML_SERVICE_URL: z.url().default('http://localhost:8000'),
+  // how many proxies sit in front of the api (vercel + render in production), so rate limits see the real ip
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+});
+
+const PLACEHOLDERS = ['your-cloud-name', 'your-api-key', 'your-api-secret'];
+
+// extra checks so a half configured production deploy refuses to start
+const productionSchema = envSchema.superRefine((value, ctx) => {
+  if (value.NODE_ENV !== 'production') return;
+
+  const cloudinary = [
+    value.CLOUDINARY_CLOUD_NAME,
+    value.CLOUDINARY_API_KEY,
+    value.CLOUDINARY_API_SECRET,
+  ];
+  if (cloudinary.some((v) => PLACEHOLDERS.includes(v))) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['CLOUDINARY_API_KEY'],
+      message: 'Set real Cloudinary keys',
+    });
+  }
+
+  if (!value.CLIENT_URL.startsWith('https://')) {
+    ctx.addIssue({ code: 'custom', path: ['CLIENT_URL'], message: 'Must be an https url' });
+  }
 });
 
 // fail fast on startup if something is missing instead of crashing later
-const parsed = envSchema.safeParse(process.env);
+const parsed = productionSchema.safeParse(process.env);
 
 if (!parsed.success) {
   console.error('Invalid environment variables:', z.flattenError(parsed.error).fieldErrors);

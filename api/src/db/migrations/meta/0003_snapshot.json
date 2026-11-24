@@ -69,12 +69,8 @@
           "name": "refresh_tokens_user_id_users_id_fk",
           "tableFrom": "refresh_tokens",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -84,9 +80,7 @@
         "refresh_tokens_token_hash_unique": {
           "name": "refresh_tokens_token_hash_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token_hash"
-          ]
+          "columns": ["token_hash"]
         }
       },
       "policies": {},
@@ -290,12 +284,8 @@
           "name": "sightings_user_id_users_id_fk",
           "tableFrom": "sightings",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -303,12 +293,8 @@
           "name": "sightings_species_id_species_id_fk",
           "tableFrom": "sightings",
           "tableTo": "species",
-          "columnsFrom": [
-            "species_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["species_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -318,9 +304,7 @@
         "sightings_photo_public_id_unique": {
           "name": "sightings_photo_public_id_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "photo_public_id"
-          ]
+          "columns": ["photo_public_id"]
         }
       },
       "policies": {},
@@ -382,9 +366,7 @@
         "species_scientific_name_unique": {
           "name": "species_scientific_name_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "scientific_name"
-          ]
+          "columns": ["scientific_name"]
         }
       },
       "policies": {},
@@ -442,16 +424,12 @@
         "users_username_unique": {
           "name": "users_username_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "username"
-          ]
+          "columns": ["username"]
         },
         "users_email_unique": {
           "name": "users_email_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "email"
-          ]
+          "columns": ["email"]
         }
       },
       "policies": {},
@@ -463,30 +441,17 @@
     "public.location_source": {
       "name": "location_source",
       "schema": "public",
-      "values": [
-        "exif",
-        "manual"
-      ]
+      "values": ["exif", "manual"]
     },
     "public.sighting_status": {
       "name": "sighting_status",
       "schema": "public",
-      "values": [
-        "needs_id",
-        "verified"
-      ]
+      "values": ["needs_id", "verified"]
     },
     "public.species_group": {
       "name": "species_group",
       "schema": "public",
-      "values": [
-        "bird",
-        "mammal",
-        "reptile",
-        "amphibian",
-        "insect",
-        "other"
-      ]
+      "values": ["bird", "mammal", "reptile", "amphibian", "insect", "other"]
     }
   },
   "schemas": {},
