@@ -1,4 +1,4 @@
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, isNull, sql } from 'drizzle-orm';
 import { Router } from 'express';
 import { db } from '../../db/client.js';
 import { mlSuggestions, sightings } from '../../db/schema.js';
@@ -17,7 +17,7 @@ statsRouter.get('/model', async (_req, res) => {
       mlSuggestions,
       and(eq(mlSuggestions.sightingId, sightings.id), eq(mlSuggestions.rank, 1)),
     )
-    .where(eq(sightings.status, 'verified'));
+    .where(and(eq(sightings.status, 'verified'), isNull(sightings.hiddenAt)));
 
   const { verified = 0, correct = 0 } = row ?? {};
 

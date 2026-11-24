@@ -43,6 +43,13 @@
       "when": 1795507300498,
       "tag": "0005_identifications_and_comments",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795515174889,
+      "tag": "0006_moderation",
+      "breakpoints": true
     }
   ]
 }

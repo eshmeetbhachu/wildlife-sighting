@@ -21,7 +21,7 @@ const ranked = sql`
            count(DISTINCT species_id)::int AS species,
            count(*)::int AS sightings
     FROM sightings
-    WHERE created_at >= ${weekStart}
+    WHERE created_at >= ${weekStart} AND hidden_at IS NULL
     GROUP BY user_id
   )
   SELECT rank() OVER (ORDER BY scores.species DESC, scores.sightings DESC)::int AS rank,

@@ -3,14 +3,19 @@ import { env } from '../config/env.js';
 
 export type SpeciesLabel = { id: number; scientificName: string; commonName: string };
 
+export type NotWildlife = { reason: string; confidence: number };
+
 export type Prediction = {
   model: string;
   suggestions: { speciesId: number; confidence: number }[];
+  // set when the photo very likely shows no animal (a screenshot, food...)
+  notWildlife: NotWildlife | null;
 };
 
 type PredictResponse = {
   model: string;
   suggestions: { species_id: number; confidence: number }[];
+  not_wildlife?: NotWildlife | null;
 };
 
 // the only place that talks to the python service; it never needs to know which model is behind it
@@ -53,5 +58,6 @@ export async function predictSpecies(
       speciesId: s.species_id,
       confidence: s.confidence,
     })),
+    notWildlife: data.not_wildlife ?? null,
   };
 }

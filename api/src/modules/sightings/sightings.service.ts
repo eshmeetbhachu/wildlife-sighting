@@ -20,6 +20,7 @@ import { saveSuggestionsFor } from '../../jobs/suggestions.js';
 import { AppError, isUniqueViolation } from '../../lib/errors.js';
 import { logger } from '../../lib/logger.js';
 import { assertGenuineUpload, deletePhoto, photoUrl, thumbnailUrl } from '../../lib/storage.js';
+import { isAdmin } from '../users/users.service.js';
 import type { Bbox, CreateSightingInput, Filters } from './sightings.schemas.js';
 
 // sensitive species snap to a grid of about 3 km, the same spot always lands on the same cell
@@ -85,11 +86,16 @@ function toSightingDto({ sighting, species, user }: SightingRow, viewerId?: stri
       : null,
     user,
     isOwner,
+    photoFlag: sighting.photoFlag,
+    hidden: sighting.hiddenAt !== null,
   };
 }
 
+// hidden (reported) sightings are left out of every public list
+const notHidden = isNull(sightings.hiddenAt);
+
 function filterConditions({ group, speciesId, status, from, to }: Filters) {
-  const conditions: SQL[] = [];
+  const conditions: SQL[] = [notHidden];
 
   if (group.length > 0) {
     const groups = group.filter((g) => g !== 'unknown');
@@ -276,7 +282,11 @@ export async function getSighting(id: string, viewerId?: string) {
 
   const [row] = await selectSightings().where(eq(sightings.id, id));
 
-  if (!row) {
+  // a hidden sighting can still be opened by its owner and by admins
+  const canSee =
+    row && (!row.sighting.hiddenAt || row.user.id === viewerId || (await isAdmin(viewerId)));
+
+  if (!row || !canSee) {
     throw new AppError(404, 'SIGHTING_NOT_FOUND', 'Sighting not found');
   }
 
@@ -372,17 +382,24 @@ export async function deleteSighting(id: string, userId: string) {
     throw new AppError(403, 'FORBIDDEN', 'You can only delete your own sightings');
   }
 
+  await removeSighting(id);
+}
+
+// deletes the row and its photo; also used by admins. returns false if it didn't exist
+export async function removeSighting(id: string) {
   const [deleted] = await db
     .delete(sightings)
     .where(eq(sightings.id, id))
     .returning({ photoPublicId: sightings.photoPublicId });
 
+  if (!deleted) return false;
+
   // the sighting is already gone, so a failed image delete shouldn't fail the request
-  if (deleted) {
-    await deletePhoto(deleted.photoPublicId).catch((err) => {
-      logger.error({ err, publicId: deleted.photoPublicId }, 'could not delete photo from storage');
-    });
-  }
+  await deletePhoto(deleted.photoPublicId).catch((err) => {
+    logger.error({ err, publicId: deleted.photoPublicId }, 'could not delete photo from storage');
+  });
+
+  return true;
 }
 
 type BadgeCounts = { sightings: number; species: number; verified: number; sensitive: number };
@@ -406,7 +423,7 @@ export async function getUserStats(userId: string) {
     })
     .from(sightings)
     .leftJoin(species, eq(species.id, sightings.speciesId))
-    .where(eq(sightings.userId, userId));
+    .where(and(eq(sightings.userId, userId), notHidden));
 
   const c = counts ?? { sightings: 0, species: 0, verified: 0, sensitive: 0 };
 
@@ -432,7 +449,7 @@ export async function getLifeList(userId: string) {
     })
     .from(sightings)
     .innerJoin(species, eq(species.id, sightings.speciesId))
-    .where(eq(sightings.userId, userId))
+    .where(and(eq(sightings.userId, userId), notHidden))
     .groupBy(species.id)
     .orderBy(species.group, species.commonName);
 }

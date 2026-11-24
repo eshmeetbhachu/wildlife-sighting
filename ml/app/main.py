@@ -22,6 +22,15 @@ async def lifespan(app: FastAPI):
     from app.classifier import SpeciesClassifier
 
     app.state.classifier = SpeciesClassifier()
+
+    # the "is this wildlife" check needs a second model (~600 MB ram), so it can be turned off
+    app.state.wildlife_check = None
+    if os.environ.get("WILDLIFE_CHECK", "on") != "off":
+        from app.wildlife_check import WildlifeCheck
+
+        app.state.wildlife_check = WildlifeCheck()
+
+    log.info("models loaded")
     yield
 
 
@@ -68,9 +77,16 @@ class Suggestion(BaseModel):
     confidence: float
 
 
+class NotWildlife(BaseModel):
+    reason: str
+    confidence: float
+
+
 class PredictResponse(BaseModel):
     model: str
     suggestions: list[Suggestion]
+    # set when the photo very likely shows no animal, so the api can flag it for review
+    not_wildlife: NotWildlife | None = None
 
 
 @app.get("/health")
@@ -95,7 +111,11 @@ def predict(body: PredictRequest, request: Request):
     ]
     results = classifier.predict(image, labels, body.top_k)
 
+    wildlife_check = getattr(request.app.state, "wildlife_check", None)
+    flag = wildlife_check.check(image) if wildlife_check else None
+
     return PredictResponse(
         model=classifier.name,
         suggestions=[Suggestion(species_id=i, confidence=c) for i, c in results],
+        not_wildlife=NotWildlife(reason=flag[0], confidence=flag[1]) if flag else None,
     )

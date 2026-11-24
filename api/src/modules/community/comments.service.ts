@@ -1,4 +1,4 @@
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from '../../db/client.js';
 import { comments, sightings, users } from '../../db/schema.js';
@@ -20,7 +20,7 @@ export async function listComments(sightingId: string) {
     .select(commentFields)
     .from(comments)
     .innerJoin(users, eq(users.id, comments.userId))
-    .where(eq(comments.sightingId, sightingId))
+    .where(and(eq(comments.sightingId, sightingId), isNull(comments.hiddenAt)))
     .orderBy(asc(comments.createdAt))
     .limit(MAX_COMMENTS);
 }
@@ -28,8 +28,12 @@ export async function listComments(sightingId: string) {
 export async function addComment(sightingId: string, userId: string, body: string) {
   const exists =
     z.uuid().safeParse(sightingId).success &&
-    (await db.select({ id: sightings.id }).from(sightings).where(eq(sightings.id, sightingId)))
-      .length > 0;
+    (
+      await db
+        .select({ id: sightings.id })
+        .from(sightings)
+        .where(and(eq(sightings.id, sightingId), isNull(sightings.hiddenAt)))
+    ).length > 0;
 
   if (!exists) {
     throw new AppError(404, 'SIGHTING_NOT_FOUND', 'Sighting not found');

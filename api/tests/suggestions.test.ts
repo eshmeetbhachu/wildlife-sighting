@@ -6,7 +6,7 @@ import { app } from '../src/app.js';
 import { db } from '../src/db/client.js';
 import { mlSuggestions, refreshTokens, users } from '../src/db/schema.js';
 import { deleteExpiredRefreshTokens } from '../src/jobs/maintenance.js';
-import { predictSpecies } from '../src/jobs/ml-client.js';
+import { predictSpecies, type Prediction } from '../src/jobs/ml-client.js';
 import { startSuggestionWorker } from '../src/jobs/suggestions.js';
 import { fakeUpload, postSighting, signup, speciesId } from './helpers.js';
 
@@ -27,9 +27,10 @@ beforeEach(() => {
   vi.mocked(predictSpecies).mockReset();
 });
 
-async function kingfisherPrediction() {
+async function kingfisherPrediction(notWildlife: Prediction['notWildlife'] = null) {
   return {
     model: 'bioclip',
+    notWildlife,
     suggestions: [
       { speciesId: await speciesId('Halcyon smyrnensis'), confidence: 0.82 },
       { speciesId: await speciesId('Alcedo atthis'), confidence: 0.09 },
@@ -126,6 +127,23 @@ describe('species suggestions', () => {
       .from(mlSuggestions)
       .where(eq(mlSuggestions.sightingId, created.body.sighting.id));
     expect(saved.map((s) => s.rank).sort()).toEqual([1, 2, 3]);
+  });
+
+  it('flags a photo the model thinks shows no wildlife, but still posts it', async () => {
+    vi.mocked(predictSpecies).mockResolvedValue(
+      await kingfisherPrediction({ reason: 'a screenshot', confidence: 0.97 }),
+    );
+
+    const token = await signup('birder');
+    const photo = fakeUpload();
+
+    const queued = await requestSuggestions(token, photo);
+    const result = await waitForResult(token, queued.body.jobId);
+    expect(result.notWildlife).toEqual({ reason: 'a screenshot', confidence: 0.97 });
+
+    const created = await postSighting(token, { photo });
+    expect(created.status).toBe(201);
+    expect(created.body.sighting.photoFlag).toBe('a screenshot');
   });
 
   it('reports a failure after retrying, and posting still works', async () => {

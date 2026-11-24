@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "db:seed": "tsx src/db/seed/index.ts",
-    "db:seed:demo": "tsx src/db/seed/demo.ts"
+    "db:seed:demo": "tsx src/db/seed/demo.ts",
+    "make-admin": "tsx src/scripts/make-admin.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

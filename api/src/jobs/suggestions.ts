@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto';
 import { Queue, Worker, type Job } from 'bullmq';
-import { inArray } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { env } from '../config/env.js';
 import { db } from '../db/client.js';
-import { mlSuggestions, species } from '../db/schema.js';
+import { mlSuggestions, sightings, species } from '../db/schema.js';
 import { modelImageUrl } from '../lib/storage.js';
 import { QUEUE_PREFIX, createConnection } from './connection.js';
 import { predictSpecies, type Prediction } from './ml-client.js';
@@ -79,6 +79,7 @@ async function withSpeciesDetails(prediction: Prediction) {
 
   return {
     model: prediction.model,
+    notWildlife: prediction.notWildlife ?? null,
     suggestions: prediction.suggestions
       .filter((s) => byId.has(s.speciesId))
       .map((s) => ({ species: byId.get(s.speciesId)!, confidence: s.confidence })),
@@ -90,7 +91,16 @@ export async function saveSuggestionsFor(sightingId: string, publicId: string) {
   const job = await getQueue().getJob(jobIdFor(publicId));
   if (!job || !(await job.isCompleted())) return;
 
-  const { model, suggestions } = job.returnvalue;
+  const { model, suggestions, notWildlife } = job.returnvalue;
+
+  // the photo still gets posted, it just shows up in the admin review queue
+  if (notWildlife) {
+    await db
+      .update(sightings)
+      .set({ photoFlag: notWildlife.reason })
+      .where(eq(sightings.id, sightingId));
+  }
+
   if (suggestions.length === 0) return;
 
   await db

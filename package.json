@@ -12,7 +12,8 @@
     "db:migrate": "pnpm --filter api db:migrate",
     "test": "pnpm --filter api test",
     "db:seed": "pnpm --filter api db:seed",
-    "db:seed:demo": "pnpm --filter api db:seed:demo"
+    "db:seed:demo": "pnpm --filter api db:seed:demo",
+    "make-admin": "pnpm --filter api make-admin"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

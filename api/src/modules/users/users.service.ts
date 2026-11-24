@@ -7,6 +7,13 @@ export async function findUserById(id: string) {
   return user ?? null;
 }
 
+export async function isAdmin(userId?: string) {
+  if (!userId) return false;
+
+  const user = await findUserById(userId);
+  return user?.role === 'admin';
+}
+
 export async function findUserByUsername(username: string) {
   const [user] = await db.select().from(users).where(eq(users.username, username.toLowerCase()));
   return user ?? null;
@@ -18,6 +25,7 @@ export function toCurrentUser(user: User) {
     id: user.id,
     username: user.username,
     email: user.email,
+    role: user.role,
     createdAt: user.createdAt,
   };
 }

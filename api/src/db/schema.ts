@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   boolean,
+  check,
   index,
   integer,
   pgEnum,
@@ -14,11 +15,15 @@ import {
 } from 'drizzle-orm/pg-core';
 import { geographyPoint } from './geography.js';
 
+export const userRole = pgEnum('user_role', ['user', 'admin']);
+
 export const users = pgTable('users', {
   id: uuid('id').primaryKey().defaultRandom(),
   username: text('username').notNull().unique(),
   email: text('email').notNull().unique(),
   passwordHash: text('password_hash').notNull(),
+  // admins can review reported sightings and comments
+  role: userRole('role').notNull().default('user'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true })
     .notNull()
@@ -86,6 +91,10 @@ export const sightings = pgTable(
     locationSource: locationSource('location_source').notNull(),
     observedAt: timestamp('observed_at', { withTimezone: true }).notNull(),
     note: text('note'),
+    // set by the "is this wildlife" check, e.g. "a screenshot"; cleared once an admin reviews it
+    photoFlag: text('photo_flag'),
+    // hidden sightings are left out of every public list until an admin restores them
+    hiddenAt: timestamp('hidden_at', { withTimezone: true }),
     // millisecond precision so it round-trips through js dates exactly (needed for the list cursor)
     createdAt: timestamp('created_at', { withTimezone: true, precision: 3 })
       .notNull()
@@ -153,9 +162,40 @@ export const comments = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     body: text('body').notNull(),
+    hiddenAt: timestamp('hidden_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index('comments_sighting_id_idx').on(table.sightingId, table.createdAt)],
+);
+
+export const reportReason = pgEnum('report_reason', [
+  'not_wildlife',
+  'inappropriate',
+  'spam',
+  'wrong_location',
+]);
+
+// one report per person per sighting or comment; enough open reports hide the content
+export const reports = pgTable(
+  'reports',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    // exactly one of these two is set
+    sightingId: uuid('sighting_id').references(() => sightings.id, { onDelete: 'cascade' }),
+    commentId: uuid('comment_id').references(() => comments.id, { onDelete: 'cascade' }),
+    reporterId: uuid('reporter_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    reason: reportReason('reason').notNull(),
+    // set when an admin restores the content, so old reports stop counting
+    resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('reports_sighting_reporter_idx').on(table.sightingId, table.reporterId),
+    uniqueIndex('reports_comment_reporter_idx').on(table.commentId, table.reporterId),
+    check('reports_one_target', sql`(${table.sightingId} IS NULL) <> (${table.commentId} IS NULL)`),
+  ],
 );
 
 export type User = typeof users.$inferSelect;
