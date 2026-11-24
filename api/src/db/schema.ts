@@ -75,7 +75,11 @@ export const sightings = pgTable(
     photoUrl: text('photo_url').notNull(),
     photoWidth: integer('photo_width').notNull(),
     photoHeight: integer('photo_height').notNull(),
+    // exact spot, only ever shown to the person who posted it
     location: geographyPoint('location').notNull(),
+    // what everyone else sees and searches on: snapped to a ~3 km grid for sensitive species,
+    // so area and distance searches can't be used to narrow down the exact spot
+    publicLocation: geographyPoint('public_location').notNull(),
     locationSource: locationSource('location_source').notNull(),
     observedAt: timestamp('observed_at', { withTimezone: true }).notNull(),
     note: text('note'),
@@ -86,8 +90,11 @@ export const sightings = pgTable(
   },
   (table) => [
     index('sightings_location_idx').using('gist', table.location),
+    index('sightings_public_location_idx').using('gist', table.publicLocation),
     index('sightings_created_at_idx').on(table.createdAt.desc(), table.id.desc()),
+    index('sightings_observed_at_idx').on(table.observedAt),
     index('sightings_user_id_idx').on(table.userId),
+    index('sightings_species_id_idx').on(table.speciesId),
   ],
 );
 
