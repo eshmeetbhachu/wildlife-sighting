@@ -29,6 +29,9 @@ jobs:
       TEST_DATABASE_URL: postgres://wildlife:wildlife@localhost:5432/wildlife_test
       REDIS_URL: redis://localhost:6379
       JWT_ACCESS_SECRET: ci-only-secret-that-is-at-least-32-characters
+      CLOUDINARY_CLOUD_NAME: test-cloud
+      CLOUDINARY_API_KEY: test-key
+      CLOUDINARY_API_SECRET: test-secret
 
     steps:
       - uses: actions/checkout@v4

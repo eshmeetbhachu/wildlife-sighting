@@ -29,14 +29,27 @@ node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 # 3. start postgres (with postgis) and redis
 docker compose up -d
 
-# 4. run database migrations
+# 4. run database migrations and add the species list
 pnpm db:migrate
+pnpm db:seed
 
 # 5. start the client and the api
 pnpm dev
 ```
 
 Open http://localhost:5173 to sign up. `GET /api/health` shows whether PostGIS and Redis are reachable.
+
+### Photo uploads (Cloudinary)
+
+Photos go straight from the browser to Cloudinary. Create a free account at cloudinary.com, then copy the **cloud name**, **API key** and **API secret** from the dashboard into `CLOUDINARY_*` in `.env` and restart `pnpm dev`.
+
+### Species list
+
+The species are in [api/src/db/seed/species-data.ts](api/src/db/seed/species-data.ts). Edit the file and run `pnpm db:seed` again. Existing species are updated, not duplicated.
+
+### Writing migrations with PostGIS columns
+
+drizzle-kit wraps the PostGIS type in quotes (`"geography(Point, 4326)"`), which Postgres rejects. After `pnpm db:generate`, remove those quotes in the new `.sql` file before running `pnpm db:migrate`.
 
 ### Tests
 
@@ -68,6 +81,7 @@ uvicorn app.main:app --reload --port 8000
 | `pnpm format`      | formats code with prettier              |
 | `pnpm db:generate` | creates a migration from schema changes |
 | `pnpm db:migrate`  | applies pending migrations              |
+| `pnpm db:seed`     | adds or updates the species list        |
 
 ## Ports
 
