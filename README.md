@@ -180,7 +180,7 @@ The API refuses to start in production if the Cloudinary keys are placeholders o
 | `pnpm db:generate`      | creates a migration from schema changes            |
 | `pnpm db:migrate`       | applies pending migrations                         |
 | `pnpm db:seed`          | adds or updates the species list                   |
-| `pnpm db:seed:demo`     | adds 2,000 fake sightings (`--clear` removes them) |
+| `pnpm db:seed:demo`     | adds 150 fake sightings (`--clear` removes them)   |
 | `pnpm make-admin`       | gives a user the admin role                        |
 | `pnpm challenge:create` | creates or updates a campus challenge              |
 
