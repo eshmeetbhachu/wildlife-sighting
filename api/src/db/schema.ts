@@ -9,6 +9,7 @@ import {
   real,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 import { geographyPoint } from './geography.js';
@@ -117,6 +118,44 @@ export const mlSuggestions = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [primaryKey({ columns: [table.sightingId, table.rank] })],
+);
+
+// one current vote per person per sighting; the sighting's species and status are worked out from these
+export const identifications = pgTable(
+  'identifications',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    sightingId: uuid('sighting_id')
+      .notNull()
+      .references(() => sightings.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    speciesId: integer('species_id')
+      .notNull()
+      .references(() => species.id),
+    // reset when someone changes their vote, used to break ties in favour of the earlier species
+    createdAt: timestamp('created_at', { withTimezone: true, precision: 3 })
+      .notNull()
+      .default(sql`now()`),
+  },
+  (table) => [uniqueIndex('identifications_sighting_user_idx').on(table.sightingId, table.userId)],
+);
+
+export const comments = pgTable(
+  'comments',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    sightingId: uuid('sighting_id')
+      .notNull()
+      .references(() => sightings.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    body: text('body').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('comments_sighting_id_idx').on(table.sightingId, table.createdAt)],
 );
 
 export type User = typeof users.$inferSelect;
