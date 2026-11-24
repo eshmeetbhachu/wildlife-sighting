@@ -48,3 +48,24 @@ export type Page<T> = {
   items: T[];
   nextCursor: string | null;
 };
+
+export type NearbySighting = Sighting & { distanceMeters: number };
+
+export type MapCluster = {
+  count: number;
+  lat: number;
+  lng: number;
+  // [[south, west], [north, east]], zooming to this shows every sighting in the cluster
+  bounds: [[number, number], [number, number]];
+};
+
+export type MapView = {
+  clusters: MapCluster[];
+  sightings: Sighting[];
+};
+
+export type Viewport = {
+  bbox: string;
+  zoom: number;
+  center: LatLng;
+};

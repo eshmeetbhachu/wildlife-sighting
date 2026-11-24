@@ -73,3 +73,89 @@
   fill-opacity: 0.2;
   stroke: var(--accent);
 }
+
+/* one colour per species group, used by map pins, filter chips and the legend */
+:root {
+  --g-bird: #2f855a;
+  --g-mammal: #c05621;
+  --g-reptile: #6b46c1;
+  --g-amphibian: #0e7490;
+  --g-insect: #b7791f;
+  --g-other: #4a5568;
+  --g-unknown: #94a3b8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --g-bird: #68d391;
+    --g-mammal: #f6ad55;
+    --g-reptile: #b794f4;
+    --g-amphibian: #4fd1c5;
+    --g-insect: #f6e05e;
+    --g-other: #a0aec0;
+    --g-unknown: #718096;
+  }
+}
+
+.pin {
+  stroke: var(--surface);
+}
+
+.pin-bird {
+  fill: var(--g-bird);
+}
+.pin-mammal {
+  fill: var(--g-mammal);
+}
+.pin-reptile {
+  fill: var(--g-reptile);
+}
+.pin-amphibian {
+  fill: var(--g-amphibian);
+}
+.pin-insect {
+  fill: var(--g-insect);
+}
+.pin-other {
+  fill: var(--g-other);
+}
+.pin-unknown {
+  fill: var(--g-unknown);
+}
+
+/* sensitive species: a hollow dashed ring instead of a solid dot */
+.pin-approx {
+  fill-opacity: 0.35;
+  stroke: var(--ink);
+  stroke-dasharray: 3 3;
+}
+
+.map-cluster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.near-me-area {
+  fill: var(--accent);
+  fill-opacity: 0.08;
+  stroke: var(--accent);
+  stroke-dasharray: 6 6;
+}
+
+/* popups follow the app theme instead of leaflet's fixed white */
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.leaflet-popup-content {
+  margin: 10px;
+}

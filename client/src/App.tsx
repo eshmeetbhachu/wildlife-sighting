@@ -1,8 +1,8 @@
 import { Route, Routes } from 'react-router';
 import { GuestOnly, RequireAuth } from './auth/route-guards';
 import { Layout } from './components/Layout';
-import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
+import { MapPage } from './pages/MapPage';
 import { NewSightingPage } from './pages/NewSightingPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ProfilePage } from './pages/ProfilePage';
@@ -15,7 +15,7 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<HomePage />} />
+        <Route index element={<MapPage />} />
         <Route path="sightings" element={<SightingsPage />} />
         <Route path="sightings/:id" element={<SightingDetailPage />} />
         <Route path="u/:username" element={<PublicProfilePage />} />

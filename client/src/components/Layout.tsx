@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../auth/auth-context';
 import { Logo } from './Logo';
 import { UserMenu } from './UserMenu';
@@ -9,12 +9,18 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
 export function Layout() {
   const { user, loading } = useAuth();
 
+  // the map page uses the whole screen below the header
+  const fullBleed = useLocation().pathname === '/';
+
   return (
     <div className="min-h-dvh">
       <header className="relative z-10 border-b border-line bg-surface/80 backdrop-blur">
         <nav className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-4">
           <div className="flex items-center gap-2 sm:gap-4">
             <Logo />
+            <NavLink to="/" end className={navLinkClass}>
+              Map
+            </NavLink>
             <NavLink to="/sightings" end className={navLinkClass}>
               Sightings
             </NavLink>
@@ -51,7 +57,7 @@ export function Layout() {
         </nav>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-10">
+      <main className={fullBleed ? undefined : 'mx-auto max-w-5xl px-4 py-10'}>
         <Outlet />
       </main>
     </div>
