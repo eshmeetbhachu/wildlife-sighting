@@ -15,6 +15,8 @@ logging.basicConfig(
     format="%(asctime)s %(levelname)s %(message)s",
 )
 log = logging.getLogger("ml")
+# httpx logs every image download, the request line below is enough
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 
 @asynccontextmanager
