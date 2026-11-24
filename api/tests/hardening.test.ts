@@ -37,9 +37,11 @@ describe('bad input never crashes a route', () => {
       request(app).post('/api/sightings').set(auth).send({ photo: null, location: 'here' }),
     ];
 
-    for (const res of await Promise.all(checks)) {
-      expect(res.status, `${res.req.method} ${res.req.path}`).toBeLessThan(500);
-    }
+    const results = await Promise.all(checks);
+
+    results.forEach((res, i) => {
+      expect(res.status, `check #${i + 1}`).toBeLessThan(500);
+    });
   });
 
   it('rejects bodies over 20kb', async () => {
