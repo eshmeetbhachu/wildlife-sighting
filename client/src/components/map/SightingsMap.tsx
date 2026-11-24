@@ -21,7 +21,16 @@ type SightingsMapProps = {
   sightings: Sighting[];
   nearMe: NearMe | null;
   onViewportChange: (viewport: Viewport) => void;
+  // clicking a pin opens it in the side panel
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+  // moves the map, e.g. to the visitor's location or to a sighting opened from a link
+  jumpTo: MapJump | null;
+  // the open sighting: if it is off screen (opened from a link), the map goes to it once
+  focus: { id: string; location: LatLng } | null;
 };
+
+export type MapJump = { center: LatLng; zoom: number };
 
 export function SightingsMap({
   initialCenter,
@@ -30,6 +39,10 @@ export function SightingsMap({
   sightings,
   nearMe,
   onViewportChange,
+  selectedId,
+  onSelect,
+  jumpTo,
+  focus,
 }: SightingsMapProps) {
   return (
     <MapContainer center={initialCenter} zoom={initialZoom} className="size-full">
@@ -39,6 +52,8 @@ export function SightingsMap({
       />
 
       <ViewportWatcher onChange={onViewportChange} />
+      <JumpTo target={jumpTo} />
+      <FocusOn focus={focus} />
 
       {nearMe && (
         <>
@@ -57,9 +72,14 @@ export function SightingsMap({
 
       {stackByPoint(sightings).map((stack) =>
         stack.length === 1 ? (
-          <SightingMarker key={stack[0]!.id} sighting={stack[0]!} />
+          <SightingMarker
+            key={stack[0]!.id}
+            sighting={stack[0]!}
+            selected={stack[0]!.id === selectedId}
+            onSelect={onSelect}
+          />
         ) : (
-          <StackMarker key={stack[0]!.id} sightings={stack} />
+          <StackMarker key={stack[0]!.id} sightings={stack} onSelect={onSelect} />
         ),
       )}
     </MapContainer>
@@ -125,6 +145,31 @@ function ViewportWatcher({ onChange }: { onChange: (viewport: Viewport) => void 
   return null;
 }
 
+function JumpTo({ target }: { target: MapJump | null }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (target) map.setView(target.center, target.zoom);
+  }, [map, target]);
+
+  return null;
+}
+
+function FocusOn({ focus }: { focus: SightingsMapProps['focus'] }) {
+  const map = useMap();
+  const id = focus?.id;
+  const location = focus?.location;
+
+  useEffect(() => {
+    if (!location || map.getBounds().contains(location)) return;
+    map.setView(location, Math.max(map.getZoom(), 14));
+    // only when a different sighting opens, not when its data refreshes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, id]);
+
+  return null;
+}
+
 // zooms to show the whole "near me" circle when it is turned on or resized
 function FitCircle({ nearMe }: { nearMe: NearMe }) {
   const map = useMap();
@@ -162,28 +207,41 @@ function ClusterMarker({ cluster }: { cluster: MapCluster }) {
   );
 }
 
-export function SightingMarker({ sighting }: { sighting: Sighting }) {
+type SightingMarkerProps = {
+  sighting: Sighting;
+  selected?: boolean;
+  // without it (like on the challenge page) the pin opens a small popup instead
+  onSelect?: (id: string) => void;
+};
+
+export function SightingMarker({ sighting, selected = false, onSelect }: SightingMarkerProps) {
   const group = sighting.species?.group ?? 'unknown';
   const approximate = sighting.location.approximate;
+
+  const classes = ['pin', `pin-${group}`];
+  if (approximate) classes.push('pin-approx');
+  if (selected) classes.push('pin-selected');
 
   return (
     <CircleMarker
       center={sighting.location}
-      radius={approximate ? 11 : 8}
-      pathOptions={{
-        className: `pin pin-${group}${approximate ? ' pin-approx' : ''}`,
-        weight: 2,
-        fillOpacity: 1,
-      }}
+      radius={approximate ? 11 : selected ? 11 : 8}
+      pathOptions={{ className: classes.join(' '), weight: selected ? 4 : 2, fillOpacity: 1 }}
+      eventHandlers={onSelect ? { click: () => onSelect(sighting.id) } : undefined}
     >
-      <Popup>
-        <SightingPopup sighting={sighting} />
-      </Popup>
+      {!onSelect && (
+        <Popup>
+          <SightingPopup sighting={sighting} />
+        </Popup>
+      )}
     </CircleMarker>
   );
 }
 
-function StackMarker({ sightings }: { sightings: Sighting[] }) {
+type StackMarkerProps = { sightings: Sighting[]; onSelect: (id: string) => void };
+
+function StackMarker({ sightings, onSelect }: StackMarkerProps) {
+  const map = useMap();
   const icon = useMemo(
     () =>
       L.divIcon({
@@ -201,7 +259,13 @@ function StackMarker({ sightings }: { sightings: Sighting[] }) {
       title={`${sightings.length} sightings at this spot`}
     >
       <Popup>
-        <StackPopup sightings={sightings} />
+        <StackPopup
+          sightings={sightings}
+          onSelect={(id) => {
+            map.closePopup();
+            onSelect(id);
+          }}
+        />
       </Popup>
     </Marker>
   );

@@ -5,6 +5,7 @@ import { CommentsPanel } from '../components/community/CommentsPanel';
 import { IdentificationsPanel } from '../components/community/IdentificationsPanel';
 import { ReportButton } from '../components/community/ReportButton';
 import { LocationMap } from '../components/sightings/maps';
+import { ShareButton } from '../components/sightings/ShareButton';
 import { StatusBadge } from '../components/sightings/StatusBadge';
 import { Button } from '../components/ui/Button';
 import { FormError } from '../components/ui/FormError';
@@ -69,6 +70,9 @@ export function SightingDetailPage() {
           </div>
           <h1 className="text-2xl font-semibold">{species?.commonName ?? 'Unknown species'}</h1>
           {species && <p className="text-sm text-muted italic">{species.scientificName}</p>}
+          {species?.description && (
+            <p className="pt-2 text-sm leading-relaxed">{species.description}</p>
+          )}
           {sighting.modelSuggestion && (
             <p className="pt-1 text-xs text-muted">
               Model&apos;s guess:{' '}
@@ -122,11 +126,12 @@ export function SightingDetailPage() {
           </>
         )}
 
-        {user && !sighting.isOwner && !sighting.hidden && (
-          <div className="text-right">
+        <div className="flex items-start justify-between gap-2">
+          {!sighting.hidden && <ShareButton sighting={sighting} />}
+          {user && !sighting.isOwner && !sighting.hidden && (
             <ReportButton sightingId={sighting.id} />
-          </div>
-        )}
+          )}
+        </div>
       </section>
     </div>
   );

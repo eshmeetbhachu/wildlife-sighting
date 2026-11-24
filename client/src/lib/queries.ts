@@ -56,10 +56,11 @@ export function useSightingList(username?: string, status?: Sighting['status']) 
   });
 }
 
-export function useSighting(id: string) {
+export function useSighting(id: string, enabled = true) {
   return useQuery({
     queryKey: queryKeys.sighting(id),
     queryFn: () => apiFetch<{ sighting: Sighting }>(`/sightings/${id}`).then((d) => d.sighting),
+    enabled,
   });
 }
 

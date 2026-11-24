@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useAuth } from '../auth/auth-context';
 import { ChallengeBanner } from '../components/challenges/ChallengeBanner';
@@ -7,9 +7,11 @@ import { FilterPanel } from '../components/map/FilterPanel';
 import { GuestIntro } from '../components/map/GuestIntro';
 import { MapLegend } from '../components/map/MapLegend';
 import { NearMeControl } from '../components/map/NearMeControl';
-import { SightingsMap } from '../components/map/SightingsMap';
+import { SightingPanel, SightingPanelContent } from '../components/map/SightingPanel';
+import { SightingsMap, type MapJump } from '../components/map/SightingsMap';
 import { BottomSheet } from '../components/ui/BottomSheet';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import {
   countActiveFilters,
   readFilters,
@@ -17,11 +19,19 @@ import {
   writeFilters,
   type Filters,
 } from '../lib/filters';
-import { useAreaSightings, useMapView, useNearbySightings, type NearMe } from '../lib/queries';
+import {
+  useAreaSightings,
+  useMapView,
+  useNearbySightings,
+  useSighting,
+  type NearMe,
+} from '../lib/queries';
 import type { LatLng, Viewport } from '../types';
 
-const DEFAULT_CENTER: LatLng = { lat: 30.7333, lng: 76.7794 };
-const DEFAULT_ZOOM = 12;
+// all of india, until we know where the visitor is
+const DEFAULT_CENTER: LatLng = { lat: 22.5, lng: 79 };
+const DEFAULT_ZOOM = 5;
+const LOCAL_ZOOM = 12;
 
 // the map's starting position can come from a shared link: /?lat=30.74&lng=76.81&z=14
 function readInitialView(params: URLSearchParams) {
@@ -33,6 +43,7 @@ function readInitialView(params: URLSearchParams) {
     params.has('lat') && Math.abs(lat) <= 90 && params.has('lng') && Math.abs(lng) <= 180;
 
   return {
+    fromLink: valid,
     center: valid ? { lat, lng } : DEFAULT_CENTER,
     zoom: Number.isInteger(zoom) && zoom >= 2 && zoom <= 19 ? zoom : DEFAULT_ZOOM,
   };
@@ -50,6 +61,24 @@ export function MapPage() {
   const [viewport, setViewport] = useState<Viewport | null>(null);
   const [nearMe, setNearMe] = useState<NearMe | null>(null);
   const [sheet, setSheet] = useState<'filters' | 'list' | null>(null);
+  const [jumpTo, setJumpTo] = useState<MapJump | null>(null);
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
+
+  // the open sighting lives in the url (?s=<id>), so back closes it and the link can be shared
+  const selectedId = params.get('s');
+  const selected = useSighting(selectedId ?? '', Boolean(selectedId));
+
+  // first visit without a position in the link: start where the visitor is, if they allow it
+  useEffect(() => {
+    if (initialView.fromLink || !navigator.geolocation) return;
+
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) =>
+        setJumpTo({ center: { lat: coords.latitude, lng: coords.longitude }, zoom: LOCAL_ZOOM }),
+      () => {},
+      { timeout: 10_000, maximumAge: 10 * 60_000 },
+    );
+  }, [initialView.fromLink]);
 
   // wait for the map to settle before asking the api
   const settledViewport = useDebouncedValue(viewport, 300);
@@ -79,6 +108,26 @@ export function MapPage() {
   const updateFilters = (next: Filters) => setParams((current) => writeFilters(current, next));
   const closeSheet = useCallback(() => setSheet(null), []);
 
+  const selectSighting = useCallback(
+    (id: string) => {
+      setSheet(null);
+      setParams((current) => {
+        const updated = new URLSearchParams(current);
+        updated.set('s', id);
+        return updated;
+      });
+    },
+    [setParams],
+  );
+
+  const closeSighting = useCallback(() => {
+    setParams((current) => {
+      const updated = new URLSearchParams(current);
+      updated.delete('s');
+      return updated;
+    });
+  }, [setParams]);
+
   const totalInView = mapView.data
     ? mapView.data.clusters.reduce((sum, c) => sum + c.count, 0) + mapView.data.sightings.length
     : 0;
@@ -90,6 +139,7 @@ export function MapPage() {
       title={`${nearby.data?.length ?? 0} within ${nearMe.radiusKm} km, nearest first`}
       sightings={nearby.data ?? []}
       loading={nearby.isPending}
+      onSelect={selectSighting}
     />
   ) : (
     <AreaList
@@ -99,6 +149,7 @@ export function MapPage() {
       hasMore={area.hasNextPage}
       loadingMore={area.isFetchingNextPage}
       onLoadMore={() => area.fetchNextPage()}
+      onSelect={selectSighting}
     />
   );
 
@@ -121,9 +172,15 @@ export function MapPage() {
           sightings={nearMe ? (nearby.data ?? []) : (mapView.data?.sightings ?? [])}
           nearMe={nearMe}
           onViewportChange={handleViewportChange}
+          selectedId={selectedId}
+          onSelect={selectSighting}
+          jumpTo={jumpTo}
+          focus={selected.data ? { id: selected.data.id, location: selected.data.location } : null}
         />
 
-        <div className="absolute top-3 right-3 z-10">
+        {selectedId && isDesktop && <SightingPanel id={selectedId} onClose={closeSighting} />}
+
+        <div className={`absolute top-3 z-10 ${selectedId && isDesktop ? 'right-99' : 'right-3'}`}>
           <NearMeControl value={nearMe} onChange={setNearMe} />
         </div>
 
@@ -159,6 +216,16 @@ export function MapPage() {
       <BottomSheet title="Sightings" open={sheet === 'list'} onClose={closeSheet}>
         {list}
       </BottomSheet>
+
+      {selectedId && !isDesktop && (
+        <BottomSheet
+          title={selected.data?.species?.commonName ?? 'Sighting'}
+          open
+          onClose={closeSighting}
+        >
+          <SightingPanelContent id={selectedId} />
+        </BottomSheet>
+      )}
     </div>
   );
 }

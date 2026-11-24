@@ -166,3 +166,8 @@
 .leaflet-popup-content {
   margin: 10px;
 }
+
+/* the pin whose details are open in the side panel */
+.pin-selected {
+  stroke: var(--ink);
+}

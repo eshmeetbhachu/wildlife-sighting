@@ -1,4 +1,3 @@
-import { Link } from 'react-router';
 import { timeAgo } from '../../lib/format';
 import type { NearbySighting, Sighting } from '../../types';
 import { Button } from '../ui/Button';
@@ -10,6 +9,8 @@ type AreaListProps = {
   hasMore?: boolean;
   loadingMore?: boolean;
   onLoadMore?: () => void;
+  // opens a sighting in the side panel
+  onSelect: (id: string) => void;
 };
 
 function formatDistance(meters: number) {
@@ -24,6 +25,7 @@ export function AreaList({
   hasMore,
   loadingMore,
   onLoadMore,
+  onSelect,
 }: AreaListProps) {
   return (
     <div className="space-y-3">
@@ -36,9 +38,9 @@ export function AreaList({
       <ul className="space-y-1">
         {sightings.map((sighting) => (
           <li key={sighting.id}>
-            <Link
-              to={`/sightings/${sighting.id}`}
-              className="flex items-center gap-3 rounded-xl p-1.5 hover:bg-accent-soft"
+            <button
+              onClick={() => onSelect(sighting.id)}
+              className="flex w-full items-center gap-3 rounded-xl p-1.5 text-left hover:bg-accent-soft"
             >
               <img
                 src={sighting.photo.thumbnailUrl}
@@ -59,7 +61,7 @@ export function AreaList({
                   </p>
                 )}
               </div>
-            </Link>
+            </button>
           </li>
         ))}
       </ul>

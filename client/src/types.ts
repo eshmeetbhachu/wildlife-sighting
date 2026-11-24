@@ -26,6 +26,8 @@ export type Species = {
   commonName: string;
   scientificName: string;
   group: SpeciesGroup;
+  // only sent with a single sighting or species, not in lists
+  description?: string;
 };
 
 export type LatLng = { lat: number; lng: number };
