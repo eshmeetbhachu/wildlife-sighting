@@ -7,6 +7,7 @@ import { httpLogger } from './lib/logger.js';
 import { errorHandler, notFound } from './middleware/error-handler.js';
 import { apiLimiter } from './middleware/rate-limit.js';
 import { authRouter } from './modules/auth/auth.routes.js';
+import { challengesRouter } from './modules/challenges/challenges.routes.js';
 import { communityRouter } from './modules/community/community.routes.js';
 import { leaderboardRouter } from './modules/leaderboard/leaderboard.routes.js';
 import { adminRouter, reportsRouter } from './modules/moderation/moderation.routes.js';
@@ -44,6 +45,7 @@ app.use('/api/admin', adminRouter);
 app.use('/api/map', mapRouter);
 app.use('/api/suggestions', suggestionsRouter);
 app.use('/api/leaderboard', leaderboardRouter);
+app.use('/api/challenges', challengesRouter);
 app.use('/api/stats', statsRouter);
 
 app.use('/api', notFound);

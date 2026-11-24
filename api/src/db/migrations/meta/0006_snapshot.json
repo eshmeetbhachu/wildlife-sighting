@@ -75,12 +75,8 @@
           "name": "comments_sighting_id_sightings_id_fk",
           "tableFrom": "comments",
           "tableTo": "sightings",
-          "columnsFrom": [
-            "sighting_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["sighting_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -88,12 +84,8 @@
           "name": "comments_user_id_users_id_fk",
           "tableFrom": "comments",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -169,12 +161,8 @@
           "name": "identifications_sighting_id_sightings_id_fk",
           "tableFrom": "identifications",
           "tableTo": "sightings",
-          "columnsFrom": [
-            "sighting_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["sighting_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -182,12 +170,8 @@
           "name": "identifications_user_id_users_id_fk",
           "tableFrom": "identifications",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -195,12 +179,8 @@
           "name": "identifications_species_id_species_id_fk",
           "tableFrom": "identifications",
           "tableTo": "species",
-          "columnsFrom": [
-            "species_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["species_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -259,12 +239,8 @@
           "name": "ml_suggestions_sighting_id_sightings_id_fk",
           "tableFrom": "ml_suggestions",
           "tableTo": "sightings",
-          "columnsFrom": [
-            "sighting_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["sighting_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -272,12 +248,8 @@
           "name": "ml_suggestions_species_id_species_id_fk",
           "tableFrom": "ml_suggestions",
           "tableTo": "species",
-          "columnsFrom": [
-            "species_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["species_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -285,10 +257,7 @@
       "compositePrimaryKeys": {
         "ml_suggestions_sighting_id_rank_pk": {
           "name": "ml_suggestions_sighting_id_rank_pk",
-          "columns": [
-            "sighting_id",
-            "rank"
-          ]
+          "columns": ["sighting_id", "rank"]
         }
       },
       "uniqueConstraints": {},
@@ -361,12 +330,8 @@
           "name": "refresh_tokens_user_id_users_id_fk",
           "tableFrom": "refresh_tokens",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -376,9 +341,7 @@
         "refresh_tokens_token_hash_unique": {
           "name": "refresh_tokens_token_hash_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token_hash"
-          ]
+          "columns": ["token_hash"]
         }
       },
       "policies": {},
@@ -484,12 +447,8 @@
           "name": "reports_sighting_id_sightings_id_fk",
           "tableFrom": "reports",
           "tableTo": "sightings",
-          "columnsFrom": [
-            "sighting_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["sighting_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -497,12 +456,8 @@
           "name": "reports_comment_id_comments_id_fk",
           "tableFrom": "reports",
           "tableTo": "comments",
-          "columnsFrom": [
-            "comment_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["comment_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -510,12 +465,8 @@
           "name": "reports_reporter_id_users_id_fk",
           "tableFrom": "reports",
           "tableTo": "users",
-          "columnsFrom": [
-            "reporter_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["reporter_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -740,12 +691,8 @@
           "name": "sightings_user_id_users_id_fk",
           "tableFrom": "sightings",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -753,12 +700,8 @@
           "name": "sightings_species_id_species_id_fk",
           "tableFrom": "sightings",
           "tableTo": "species",
-          "columnsFrom": [
-            "species_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["species_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -768,9 +711,7 @@
         "sightings_photo_public_id_unique": {
           "name": "sightings_photo_public_id_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "photo_public_id"
-          ]
+          "columns": ["photo_public_id"]
         }
       },
       "policies": {},
@@ -832,9 +773,7 @@
         "species_scientific_name_unique": {
           "name": "species_scientific_name_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "scientific_name"
-          ]
+          "columns": ["scientific_name"]
         }
       },
       "policies": {},
@@ -900,16 +839,12 @@
         "users_username_unique": {
           "name": "users_username_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "username"
-          ]
+          "columns": ["username"]
         },
         "users_email_unique": {
           "name": "users_email_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "email"
-          ]
+          "columns": ["email"]
         }
       },
       "policies": {},
@@ -921,48 +856,27 @@
     "public.location_source": {
       "name": "location_source",
       "schema": "public",
-      "values": [
-        "exif",
-        "manual"
-      ]
+      "values": ["exif", "manual"]
     },
     "public.report_reason": {
       "name": "report_reason",
       "schema": "public",
-      "values": [
-        "not_wildlife",
-        "inappropriate",
-        "spam",
-        "wrong_location"
-      ]
+      "values": ["not_wildlife", "inappropriate", "spam", "wrong_location"]
     },
     "public.sighting_status": {
       "name": "sighting_status",
       "schema": "public",
-      "values": [
-        "needs_id",
-        "verified"
-      ]
+      "values": ["needs_id", "verified"]
     },
     "public.species_group": {
       "name": "species_group",
       "schema": "public",
-      "values": [
-        "bird",
-        "mammal",
-        "reptile",
-        "amphibian",
-        "insect",
-        "other"
-      ]
+      "values": ["bird", "mammal", "reptile", "amphibian", "insect", "other"]
     },
     "public.user_role": {
       "name": "user_role",
       "schema": "public",
-      "values": [
-        "user",
-        "admin"
-      ]
+      "values": ["user", "admin"]
     }
   },
   "schemas": {},

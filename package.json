@@ -13,7 +13,8 @@
     "test": "pnpm --filter api test",
     "db:seed": "pnpm --filter api db:seed",
     "db:seed:demo": "pnpm --filter api db:seed:demo",
-    "make-admin": "pnpm --filter api make-admin"
+    "make-admin": "pnpm --filter api make-admin",
+    "challenge:create": "pnpm --filter api challenge:create"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

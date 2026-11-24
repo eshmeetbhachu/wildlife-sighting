@@ -46,7 +46,7 @@ const sightingFields = {
   user: { id: users.id, username: users.username },
 };
 
-function selectSightings() {
+export function selectSightings() {
   return db
     .select(sightingFields)
     .from(sightings)
@@ -57,7 +57,7 @@ function selectSightings() {
 type SightingRow = Awaited<ReturnType<typeof selectSightings>>[number];
 
 // viewerId is the logged in user (if any), the owner always sees the exact location
-function toSightingDto({ sighting, species, user }: SightingRow, viewerId?: string) {
+export function toSightingDto({ sighting, species, user }: SightingRow, viewerId?: string) {
   const isOwner = user.id === viewerId;
   const approximate = Boolean(species?.isSensitive) && !isOwner;
   const location = approximate ? sighting.publicLocation : sighting.location;

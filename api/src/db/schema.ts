@@ -198,6 +198,21 @@ export const reports = pgTable(
   ],
 );
 
+// a time-limited event in one area, like a campus bioblitz; sightings count automatically
+export const challenges = pgTable('challenges', {
+  id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+  slug: text('slug').notNull().unique(),
+  title: text('title').notNull(),
+  description: text('description').notNull().default(''),
+  // the area is a circle, which is easy to set up and fast to check with ST_DWithin
+  center: geographyPoint('center').notNull(),
+  radiusM: integer('radius_m').notNull(),
+  startsAt: timestamp('starts_at', { withTimezone: true }).notNull(),
+  endsAt: timestamp('ends_at', { withTimezone: true }).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 export type User = typeof users.$inferSelect;
 export type Species = typeof species.$inferSelect;
 export type Sighting = typeof sightings.$inferSelect;
+export type Challenge = typeof challenges.$inferSelect;
