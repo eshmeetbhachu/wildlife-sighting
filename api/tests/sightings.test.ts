@@ -1,66 +1,14 @@
-import { v2 as cloudinary } from 'cloudinary';
-import { eq } from 'drizzle-orm';
 import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { app } from '../src/app.js';
-import { db } from '../src/db/client.js';
-import { species } from '../src/db/schema.js';
 import { deletePhoto } from '../src/lib/storage.js';
+import { CAMPUS, fakeUpload, postSighting, signup, speciesId } from './helpers.js';
 
 // keep the real signing code, but never call cloudinary's delete api from tests
 vi.mock('../src/lib/storage.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/lib/storage.js')>()),
   deletePhoto: vi.fn().mockResolvedValue(undefined),
 }));
-
-const CAMPUS = { lat: 30.765234, lng: 76.786123 };
-
-let photoCount = 0;
-
-// what cloudinary would send back after a real upload, signed with the test secret
-function fakeUpload(folder = 'wildlife/sightings') {
-  const publicId = `${folder}/test-photo-${++photoCount}`;
-  const version = 1_763_900_000;
-
-  return {
-    publicId,
-    version,
-    signature: cloudinary.utils.api_sign_request(
-      { public_id: publicId, version },
-      process.env.CLOUDINARY_API_SECRET!,
-    ),
-    width: 1600,
-    height: 1200,
-  };
-}
-
-async function signup(username: string) {
-  const res = await request(app)
-    .post('/api/auth/register')
-    .send({ username, email: `${username}@example.com`, password: 'password123' });
-
-  return res.body.accessToken as string;
-}
-
-async function speciesId(scientificName: string) {
-  const [found] = await db.select().from(species).where(eq(species.scientificName, scientificName));
-  return found!.id;
-}
-
-function postSighting(token: string, overrides: Record<string, unknown> = {}) {
-  return request(app)
-    .post('/api/sightings')
-    .set('Authorization', `Bearer ${token}`)
-    .send({
-      photo: fakeUpload(),
-      speciesId: null,
-      location: CAMPUS,
-      locationSource: 'exif',
-      observedAt: new Date().toISOString(),
-      note: 'sitting on the wire',
-      ...overrides,
-    });
-}
 
 beforeEach(() => {
   vi.mocked(deletePhoto).mockClear();

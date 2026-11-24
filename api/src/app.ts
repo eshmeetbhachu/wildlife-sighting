@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import { env } from './config/env.js';
 import { errorHandler, notFound } from './middleware/error-handler.js';
 import { authRouter } from './modules/auth/auth.routes.js';
+import { mapRouter } from './modules/sightings/map.routes.js';
 import { sightingsRouter } from './modules/sightings/sightings.routes.js';
 import { speciesRouter } from './modules/species/species.routes.js';
 import { uploadsRouter } from './modules/uploads/uploads.routes.js';
@@ -24,6 +25,7 @@ app.use('/api/users', usersRouter);
 app.use('/api/species', speciesRouter);
 app.use('/api/uploads', uploadsRouter);
 app.use('/api/sightings', sightingsRouter);
+app.use('/api/map', mapRouter);
 
 app.use('/api', notFound);
 app.use(errorHandler);

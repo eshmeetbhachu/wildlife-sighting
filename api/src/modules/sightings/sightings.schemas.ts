@@ -31,9 +31,63 @@ export const createSightingSchema = z.object({
     .default(null),
 });
 
-export const listQuerySchema = z.object({
+// "unknown" matches sightings where the poster wasn't sure of the species
+export const FILTER_GROUPS = [
+  'bird',
+  'mammal',
+  'reptile',
+  'amphibian',
+  'insect',
+  'other',
+  'unknown',
+] as const;
+
+// filters shared by the list, the map and "near me", all from the query string
+export const filtersSchema = z.object({
+  // comma separated, e.g. ?group=bird,mammal
+  group: z
+    .string()
+    .optional()
+    .transform((s) => (s ? s.split(',') : []))
+    .pipe(z.array(z.enum(FILTER_GROUPS))),
+  speciesId: z.coerce.number().int().positive().optional(),
+  from: z.coerce.date().optional(),
+  to: z.coerce.date().optional(),
+});
+
+// "minLng,minLat,maxLng,maxLat", the same order leaflet and postgis use
+export const bboxSchema = z
+  .string()
+  .transform((s) => s.split(',').map(Number))
+  .pipe(
+    z.tuple([
+      z.number().min(-180).max(180),
+      z.number().min(-90).max(90),
+      z.number().min(-180).max(180),
+      z.number().min(-90).max(90),
+    ]),
+  )
+  .refine(([minLng, minLat, maxLng, maxLat]) => minLng < maxLng && minLat < maxLat, {
+    message: 'bbox min values must be smaller than max values',
+  });
+
+export const listQuerySchema = filtersSchema.extend({
+  bbox: bboxSchema.optional(),
   cursor: z.string().max(200).optional(),
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });
 
+export const mapQuerySchema = filtersSchema.extend({
+  bbox: bboxSchema,
+  zoom: z.coerce.number().int().min(0).max(22),
+});
+
+export const nearbyQuerySchema = filtersSchema.extend({
+  lat: z.coerce.number().min(-90).max(90),
+  lng: z.coerce.number().min(-180).max(180),
+  radiusKm: z.coerce.number().min(0.1).max(50).default(5),
+});
+
 export type CreateSightingInput = z.infer<typeof createSightingSchema>;
+export type Filters = z.infer<typeof filtersSchema>;
+export type Bbox = z.infer<typeof bboxSchema>;

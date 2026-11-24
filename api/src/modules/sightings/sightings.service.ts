@@ -1,6 +1,20 @@
-import { and, count, countDistinct, desc, eq, sql, type SQL } from 'drizzle-orm';
+import {
+  and,
+  count,
+  countDistinct,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNull,
+  lt,
+  or,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from '../../db/client.js';
+import type { LatLng } from '../../db/geography.js';
 import { sightings, species, users } from '../../db/schema.js';
 import { AppError, isUniqueViolation } from '../../lib/errors.js';
 import {
@@ -10,7 +24,7 @@ import {
   photoUrl,
   thumbnailUrl,
 } from '../../lib/storage.js';
-import type { CreateSightingInput } from './sightings.schemas.js';
+import type { Bbox, CreateSightingInput, Filters } from './sightings.schemas.js';
 
 // sensitive species snap to a grid of about 3 km, the same spot always lands on the same cell
 const GRID_DEGREES = 0.03;
@@ -19,19 +33,25 @@ function snapToGrid(value: number) {
   return Number((Math.round(value / GRID_DEGREES) * GRID_DEGREES).toFixed(4));
 }
 
+export function publicLocationFor(location: LatLng, isSensitive: boolean): LatLng {
+  return isSensitive ? { lat: snapToGrid(location.lat), lng: snapToGrid(location.lng) } : location;
+}
+
+const sightingFields = {
+  sighting: sightings,
+  species: {
+    id: species.id,
+    commonName: species.commonName,
+    scientificName: species.scientificName,
+    group: species.group,
+    isSensitive: species.isSensitive,
+  },
+  user: { id: users.id, username: users.username },
+};
+
 function selectSightings() {
   return db
-    .select({
-      sighting: sightings,
-      species: {
-        id: species.id,
-        commonName: species.commonName,
-        scientificName: species.scientificName,
-        group: species.group,
-        isSensitive: species.isSensitive,
-      },
-      user: { id: users.id, username: users.username },
-    })
+    .select(sightingFields)
     .from(sightings)
     .innerJoin(users, eq(users.id, sightings.userId))
     .leftJoin(species, eq(species.id, sightings.speciesId));
@@ -42,8 +62,8 @@ type SightingRow = Awaited<ReturnType<typeof selectSightings>>[number];
 // viewerId is the logged in user (if any), the owner always sees the exact location
 function toSightingDto({ sighting, species, user }: SightingRow, viewerId?: string) {
   const isOwner = user.id === viewerId;
-  const hideExact = Boolean(species?.isSensitive) && !isOwner;
-  const { lat, lng } = sighting.location;
+  const approximate = Boolean(species?.isSensitive) && !isOwner;
+  const location = approximate ? sighting.publicLocation : sighting.location;
 
   return {
     id: sighting.id,
@@ -54,13 +74,11 @@ function toSightingDto({ sighting, species, user }: SightingRow, viewerId?: stri
     locationSource: sighting.locationSource,
     photo: {
       url: sighting.photoUrl,
-      thumbnailUrl: thumbnailUrl(sighting.photoPublicId),
+      thumbnailUrl: thumbnailUrl(sighting.photoPublicId, sighting.photoUrl),
       width: sighting.photoWidth,
       height: sighting.photoHeight,
     },
-    location: hideExact
-      ? { lat: snapToGrid(lat), lng: snapToGrid(lng), approximate: true }
-      : { lat, lng, approximate: false },
+    location: { ...location, approximate },
     species: species
       ? {
           id: species.id,
@@ -72,6 +90,32 @@ function toSightingDto({ sighting, species, user }: SightingRow, viewerId?: stri
     user,
     isOwner,
   };
+}
+
+function filterConditions({ group, speciesId, from, to }: Filters) {
+  const conditions: SQL[] = [];
+
+  if (group.length > 0) {
+    const groups = group.filter((g) => g !== 'unknown');
+    const matchGroup = groups.length > 0 ? inArray(species.group, groups) : undefined;
+    const matchUnknown = group.includes('unknown') ? isNull(sightings.speciesId) : undefined;
+    conditions.push(or(matchGroup, matchUnknown)!);
+  }
+
+  if (speciesId) conditions.push(eq(sightings.speciesId, speciesId));
+  if (from) conditions.push(gte(sightings.observedAt, from));
+  if (to) conditions.push(lt(sightings.observedAt, to));
+
+  return conditions;
+}
+
+// the && operator checks the bounding box and uses the gist index on public_location
+function insideBbox([minLng, minLat, maxLng, maxLat]: Bbox) {
+  return sql`${sightings.publicLocation} && ST_MakeEnvelope(${minLng}, ${minLat}, ${maxLng}, ${maxLat}, 4326)::geography`;
+}
+
+function pointSql({ lat, lng }: LatLng) {
+  return sql`ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography`;
 }
 
 // the cursor is the (created_at, id) of the last item on the previous page
@@ -90,19 +134,27 @@ function decodeCursor(cursor: string) {
   return { createdAt, id };
 }
 
-type ListOptions = {
+type ListOptions = Partial<Filters> & {
   cursor?: string;
   limit: number;
+  bbox?: Bbox;
   userId?: string;
   viewerId?: string;
 };
 
-export async function listSightings({ cursor, limit, userId, viewerId }: ListOptions) {
-  const conditions: SQL[] = [];
+export async function listSightings({
+  cursor,
+  limit,
+  bbox,
+  userId,
+  viewerId,
+  group = [],
+  ...filters
+}: ListOptions) {
+  const conditions = filterConditions({ group, ...filters });
 
-  if (userId) {
-    conditions.push(eq(sightings.userId, userId));
-  }
+  if (userId) conditions.push(eq(sightings.userId, userId));
+  if (bbox) conditions.push(insideBbox(bbox));
 
   if (cursor) {
     const after = decodeCursor(cursor);
@@ -123,6 +175,100 @@ export async function listSightings({ cursor, limit, userId, viewerId }: ListOpt
   return {
     items: page.map((row) => toSightingDto(row, viewerId)),
     nextCursor: rows.length > limit && last ? encodeCursor(last.sighting) : null,
+  };
+}
+
+type MapOptions = Filters & { bbox: Bbox; zoom: number; viewerId?: string };
+
+// past this zoom, sightings are returned one by one instead of grouped
+const MAX_CLUSTER_ZOOM = 17;
+const MAX_MAP_POINTS = 500;
+
+// groups sightings in view into grid cells: a cell holding several becomes one numbered cluster,
+// a cell holding one sighting is returned as that sighting
+export async function getMapView({ bbox, zoom, viewerId, ...filters }: MapOptions) {
+  const where = and(insideBbox(bbox), ...filterConditions(filters));
+
+  if (zoom >= MAX_CLUSTER_ZOOM) {
+    const rows = await selectSightings().where(where).limit(MAX_MAP_POINTS);
+    return { clusters: [], sightings: rows.map((row) => toSightingDto(row, viewerId)) };
+  }
+
+  // a 256px map tile spans 360 / 2^zoom degrees, so this makes cells about 64px wide on screen
+  const cellSize = 360 / 2 ** zoom / 4;
+  const point = sql`${sightings.publicLocation}::geometry`;
+
+  const cells = await db
+    .select({
+      count: sql<number>`count(*)::int`,
+      lat: sql<number>`ST_Y(ST_Centroid(ST_Collect(${point})))`,
+      lng: sql<number>`ST_X(ST_Centroid(ST_Collect(${point})))`,
+      minLat: sql<number>`ST_YMin(ST_Extent(${point}))`,
+      minLng: sql<number>`ST_XMin(ST_Extent(${point}))`,
+      maxLat: sql<number>`ST_YMax(ST_Extent(${point}))`,
+      maxLng: sql<number>`ST_XMax(ST_Extent(${point}))`,
+      firstId: sql<string>`(array_agg(${sightings.id}))[1]`,
+    })
+    .from(sightings)
+    .leftJoin(species, eq(species.id, sightings.speciesId))
+    .where(where)
+    .groupBy(sql`ST_SnapToGrid(${point}, ${cellSize}::float8)`);
+
+  const singleIds = cells.filter((c) => c.count === 1).map((c) => c.firstId);
+  const singles =
+    singleIds.length > 0 ? await selectSightings().where(inArray(sightings.id, singleIds)) : [];
+
+  return {
+    clusters: cells
+      .filter((c) => c.count > 1)
+      .map((c) => ({
+        count: c.count,
+        lat: c.lat,
+        lng: c.lng,
+        bounds: [
+          [c.minLat, c.minLng],
+          [c.maxLat, c.maxLng],
+        ],
+      })),
+    sightings: singles.map((row) => toSightingDto(row, viewerId)),
+  };
+}
+
+type NearbyOptions = Filters & LatLng & { radiusKm: number; viewerId?: string };
+
+// nearest first, within the radius, distance measured on the public location
+export async function getNearbySightings({
+  lat,
+  lng,
+  radiusKm,
+  viewerId,
+  ...filters
+}: NearbyOptions) {
+  const here = pointSql({ lat, lng });
+
+  const rows = await db
+    .select({
+      ...sightingFields,
+      distance: sql<number>`ST_Distance(${sightings.publicLocation}, ${here})`,
+    })
+    .from(sightings)
+    .innerJoin(users, eq(users.id, sightings.userId))
+    .leftJoin(species, eq(species.id, sightings.speciesId))
+    .where(
+      and(
+        sql`ST_DWithin(${sightings.publicLocation}, ${here}, ${radiusKm * 1000})`,
+        ...filterConditions(filters),
+      ),
+    )
+    // <-> is the index-assisted nearest-neighbour operator
+    .orderBy(sql`${sightings.publicLocation} <-> ${here}`)
+    .limit(50);
+
+  return {
+    items: rows.map(({ distance, ...row }) => ({
+      ...toSightingDto(row, viewerId),
+      distanceMeters: Math.round(distance),
+    })),
   };
 }
 
@@ -150,9 +296,11 @@ export async function createSighting(userId: string, input: CreateSightingInput)
     throw new AppError(400, 'INVALID_UPLOAD', 'The photo upload could not be verified');
   }
 
+  let isSensitive = false;
+
   if (input.speciesId !== null) {
     const [found] = await db
-      .select({ id: species.id })
+      .select({ isSensitive: species.isSensitive })
       .from(species)
       .where(eq(species.id, input.speciesId));
 
@@ -161,6 +309,8 @@ export async function createSighting(userId: string, input: CreateSightingInput)
         speciesId: ['Unknown species'],
       });
     }
+
+    isSensitive = found.isSensitive;
   }
 
   try {
@@ -174,6 +324,7 @@ export async function createSighting(userId: string, input: CreateSightingInput)
         photoWidth: photo.width,
         photoHeight: photo.height,
         location: input.location,
+        publicLocation: publicLocationFor(input.location, isSensitive),
         locationSource: input.locationSource,
         observedAt: input.observedAt,
         note: input.note,

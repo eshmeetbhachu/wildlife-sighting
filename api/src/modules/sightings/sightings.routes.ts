@@ -2,15 +2,28 @@ import { Router } from 'express';
 import { parse } from '../../lib/validation.js';
 import { optionalAuth } from '../../middleware/optional-auth.js';
 import { requireAuth } from '../../middleware/require-auth.js';
-import { createSightingSchema, listQuerySchema } from './sightings.schemas.js';
-import { createSighting, deleteSighting, getSighting, listSightings } from './sightings.service.js';
+import { createSightingSchema, listQuerySchema, nearbyQuerySchema } from './sightings.schemas.js';
+import {
+  createSighting,
+  deleteSighting,
+  getNearbySightings,
+  getSighting,
+  listSightings,
+} from './sightings.service.js';
 
 export const sightingsRouter = Router();
 
 sightingsRouter.get('/', optionalAuth, async (req, res) => {
-  const { cursor, limit } = parse(listQuerySchema, req.query);
+  const query = parse(listQuerySchema, req.query);
 
-  res.json(await listSightings({ cursor, limit, viewerId: req.userId }));
+  res.json(await listSightings({ ...query, viewerId: req.userId }));
+});
+
+// registered before /:id so "nearby" isn't treated as an id
+sightingsRouter.get('/nearby', optionalAuth, async (req, res) => {
+  const query = parse(nearbyQuerySchema, req.query);
+
+  res.json(await getNearbySightings({ ...query, viewerId: req.userId }));
 });
 
 sightingsRouter.get('/:id', optionalAuth, async (req, res) => {

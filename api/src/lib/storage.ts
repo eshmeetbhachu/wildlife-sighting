@@ -50,7 +50,12 @@ export function photoUrl(publicId: string) {
   });
 }
 
-export function thumbnailUrl(publicId: string) {
+// fake sightings from `pnpm db:seed:demo` borrow another photo's url and have no image of their own
+export const DEMO_PHOTO_PREFIX = 'demo/';
+
+export function thumbnailUrl(publicId: string, fullUrl: string) {
+  if (publicId.startsWith(DEMO_PHOTO_PREFIX)) return fullUrl;
+
   return cloudinary.url(publicId, {
     transformation: [
       {
@@ -66,5 +71,7 @@ export function thumbnailUrl(publicId: string) {
 }
 
 export async function deletePhoto(publicId: string) {
+  if (publicId.startsWith(DEMO_PHOTO_PREFIX)) return;
+
   await cloudinary.uploader.destroy(publicId, { invalidate: true });
 }
