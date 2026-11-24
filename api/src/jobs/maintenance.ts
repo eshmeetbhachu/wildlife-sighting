@@ -1,10 +1,9 @@
-import { Queue, Worker } from 'bullmq';
 import { lt } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import { refreshTokens } from '../db/schema.js';
-import { QUEUE_PREFIX, createConnection } from './connection.js';
+import { logger } from '../lib/logger.js';
 
-const QUEUE_NAME = 'maintenance';
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 // only expired tokens are deleted: used-but-unexpired ones must stay, because the
 // reuse check in auth needs to recognise a stolen token that shows up again
@@ -17,17 +16,17 @@ export async function deleteExpiredRefreshTokens() {
   return { deleted: deleted.length };
 }
 
-export async function startMaintenance() {
-  const connection = createConnection();
-  const queue = new Queue(QUEUE_NAME, { connection, prefix: QUEUE_PREFIX });
+// a plain timer instead of a bullmq schedule: a waiting scheduled job makes bullmq poll redis
+// every 10 seconds, which would use up the free redis plan. the free api host also sleeps
+// when idle, so the cleanup runs on every start as well as once a day
+export function startMaintenance() {
+  const run = () =>
+    deleteExpiredRefreshTokens()
+      .then(({ deleted }) => logger.info({ deleted }, 'removed expired refresh tokens'))
+      .catch((err) => logger.error({ err }, 'refresh token cleanup failed'));
 
-  // runs every night at 3am; upsert means restarting the server doesn't add a second schedule
-  await queue.upsertJobScheduler('cleanup-refresh-tokens', { pattern: '0 3 * * *' });
+  void run();
+  const timer = setInterval(run, DAY_MS);
 
-  const worker = new Worker(QUEUE_NAME, deleteExpiredRefreshTokens, {
-    connection: createConnection(),
-    prefix: QUEUE_PREFIX,
-  });
-
-  return { queue, worker };
+  return () => clearInterval(timer);
 }

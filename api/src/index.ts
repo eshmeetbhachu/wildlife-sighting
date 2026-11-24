@@ -7,7 +7,7 @@ const server = app.listen(env.API_PORT, () => {
   logger.info(`API running on port ${env.API_PORT}`);
 });
 
-const stopJobs = await startJobs();
+const stopJobs = startJobs();
 
 // let running jobs finish before the process exits (ctrl+c, or a restart in production)
 async function shutdown() {

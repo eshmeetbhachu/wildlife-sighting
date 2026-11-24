@@ -22,6 +22,8 @@ const envSchema = z.object({
   CLOUDINARY_API_KEY: z.string().min(1),
   CLOUDINARY_API_SECRET: z.string().min(1),
   ML_SERVICE_URL: z.url().default('http://localhost:8000'),
+  // shared secret for the ml service, since a hugging face space is reachable by anyone
+  ML_API_KEY: z.string().optional(),
   // how many proxies sit in front of the api (vercel + render in production), so rate limits see the real ip
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),

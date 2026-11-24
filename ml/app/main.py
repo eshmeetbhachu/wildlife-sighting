@@ -1,10 +1,11 @@
+import hmac
 import logging
 import os
 import time
 import uuid
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from app.images import ImageError, download_image
@@ -94,8 +95,19 @@ def health(request: Request):
     return {"status": "ok", "model_loaded": hasattr(request.app.state, "classifier")}
 
 
+def check_api_key(request: Request):
+    # when ML_API_KEY is set (it is on the public hugging face space), only the api can call /predict
+    expected = os.environ.get("ML_API_KEY")
+    given = request.headers.get("authorization", "")
+
+    if expected and not hmac.compare_digest(given, f"Bearer {expected}"):
+        raise HTTPException(status_code=401, detail="Missing or wrong API key")
+
+
 # a plain def (not async) so fastapi runs the cpu-heavy model in a worker thread
-@app.post("/predict", response_model=PredictResponse)
+@app.post(
+    "/predict", response_model=PredictResponse, dependencies=[Depends(check_api_key)]
+)
 def predict(body: PredictRequest, request: Request):
     from app.classifier import SpeciesLabel
 

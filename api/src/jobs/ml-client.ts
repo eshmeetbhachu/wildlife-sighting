@@ -30,6 +30,7 @@ export async function predictSpecies(
     headers: {
       'Content-Type': 'application/json',
       ...(requestId && { 'X-Request-Id': requestId }),
+      ...(env.ML_API_KEY && { Authorization: `Bearer ${env.ML_API_KEY}` }),
     },
     body: JSON.stringify({
       image_url: imageUrl,

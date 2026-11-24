@@ -87,9 +87,36 @@ How a suggestion flows: when a photo finishes uploading, the browser calls `POST
 
 The ML service only downloads images from `res.cloudinary.com`, so it can't be used to reach other servers. Change this with `ALLOWED_IMAGE_HOSTS`.
 
+Alongside BioCLIP, the service loads a small general-purpose CLIP model (about 600 MB more RAM) that checks whether a photo shows an animal at all. BioCLIP only knows species names, so it can't tell a selfie or a plate of food from a bird. When the check is very sure (90%+) that a photo is a screenshot, food, people, a vehicle and so on, the sighting is still posted but flagged for an admin to look at. In a test on 60 real field photos from iNaturalist, one was flagged by mistake. Set `WILDLIFE_CHECK=off` to skip this model locally.
+
 ### Background jobs
 
-BullMQ workers start with the API (`pnpm dev`) and use Redis. Alongside the suggestion worker, a nightly job (3am) deletes expired refresh tokens.
+A BullMQ worker starts with the API (`pnpm dev`) and uses Redis for species suggestions. Expired refresh tokens are cleaned up by a plain timer, on every start and once a day. It isn't a BullMQ schedule, because a waiting scheduled job makes BullMQ poll Redis every 10 seconds, and that would use up Upstash's free plan.
+
+### Rate limits and logging
+
+Every `/api` route allows 1,000 requests per 15 minutes per IP. Writes have tighter limits, counted per user when logged in: login 10 / 15 min, sign up 5 / hour, posting a sighting 30 / hour, comments 20 / 10 min, votes 60 / 10 min, reports 20 / hour. Limits are kept in memory, which is fine for a single API process. Request bodies are capped at 20 KB.
+
+Logs are JSON lines in production and readable output locally (`LOG_LEVEL` sets the detail). Every response carries an `X-Request-Id`. Server errors show the first 8 characters of it to the user ("ref 1a2b3c4d"), so a bug report can be matched to a log line. If the website crashes, it shows a reload screen and posts the error to `/api/client-errors`, so crashes end up in the same log.
+
+### Moderation
+
+- Anyone logged in can report a sighting or comment. After **3 reports from different people** it is hidden from every list, the map, stats and leaderboards. The owner can still open it and sees a notice.
+- Photos the "is this wildlife" check flags are not hidden, only queued for review.
+- Admins see everything waiting at `/admin/reports`. **Restore** puts the item back and closes its reports. **Delete** removes it for good.
+- Make someone an admin with `pnpm make-admin <username>` (`--remove` takes it away).
+
+### Campus challenges
+
+A challenge is a time-limited event in a circle on the map, for example a two-week BioBlitz on a campus. Any sighting seen inside the circle during the event counts automatically. Scoring is the same as the weekly board: distinct species first, then number of sightings. Counting uses the exact location, so sensitive species still count, but their pins on the challenge map stay approximate. Each challenge has a page at `/challenges/<slug>`, and a banner shows on the map while one is live.
+
+```bash
+pnpm challenge:create --slug pu-bioblitz-2026 --title "PU BioBlitz 2026" \
+  --lat 30.7605 --lng 76.7680 --radius 1200 --start 2026-12-01 --end 2026-12-14 \
+  --description "Spot as many species as you can on campus"
+```
+
+Dates are whole days in India time, and the end day is included. Running the command again with the same slug updates that challenge.
 
 ### Community identification
 
@@ -103,19 +130,51 @@ The model's suggestions are stored separately (`ml_suggestions`) and never count
 
 The weekly leaderboard (Monday to Sunday, India time) ranks people by distinct species posted that week, then by number of sightings. Life lists and badges are worked out from existing sightings, so there is nothing extra to keep in sync.
 
+## Deploying (free tiers)
+
+| Part               | Host                     | Free plan notes                                                  |
+| ------------------ | ------------------------ | ---------------------------------------------------------------- |
+| website            | Vercel                   | also forwards `/api` to Render, so the browser sees one site     |
+| api + worker       | Render (web service)     | sleeps after 15 min without traffic, the next visit takes ~1 min |
+| postgres + postgis | Neon                     | 1 GB storage, photos aren't stored here so that's plenty         |
+| redis              | Upstash                  | 500K commands a month, the worker is tuned to stay well under it |
+| ml service         | Hugging Face Space (CPU) | 2 vCPU / 16 GB, sleeps after 48 h without use                    |
+| photos             | Cloudinary               | 25 credits a month                                               |
+
+If the ML service is asleep or missing, nothing breaks: suggestion chips and the wildlife check just don't run.
+
+1. **Neon:** create a project in the Singapore region. Copy the **pooled** connection string (ends in `sslmode=require`) for the API, and the **direct** one for backups. From your machine, create the tables and load the species list: `DATABASE_URL="<direct url>" pnpm db:migrate`, then `DATABASE_URL="<direct url>" pnpm db:seed`. After that the API applies new migrations itself on every start.
+2. **Upstash:** create a Redis database (Singapore) and copy its `rediss://` URL.
+3. **Hugging Face:** create a Space with the **Docker** SDK (blank template, CPU basic). Push the `ml` folder to it (use an access token with write access as the password):
+   ```bash
+   git remote add hf https://huggingface.co/spaces/<your-name>/wildlife-ml
+   git subtree push --prefix ml hf main
+   ```
+   In the Space settings, add a secret `ML_API_KEY` (any long random string). The first build downloads the models and takes a while. The URL is `https://<your-name>-wildlife-ml.hf.space`.
+4. **Render:** New > Blueprint > pick this repo (it reads [render.yaml](render.yaml)). Fill in the values it asks for: the Neon and Upstash URLs, Cloudinary keys, the Space URL and the same `ML_API_KEY`. Leave `CLIENT_URL` for the next step. If the name `wildlife-api` is taken, Render picks another URL. Put that URL in [client/vercel.json](client/vercel.json).
+5. **Vercel:** import the repo with **client** as the root directory (framework: Vite). Copy the site URL into `CLIENT_URL` on Render and redeploy the API.
+6. **First admin:** sign up on the live site, then run `DATABASE_URL="<pooled url>" pnpm make-admin <username>` from your machine. Challenges are created the same way.
+7. **Backups:** make the GitHub repo private, then add a `DATABASE_URL` secret (Neon's direct URL). [backup.yml](.github/workflows/backup.yml) dumps the database every night and keeps 7 days. Restore with `pg_restore --no-owner -d "<url>" wildlife.dump`.
+
+The API refuses to start in production if the Cloudinary keys are placeholders or `CLIENT_URL` isn't https. Vercel adds a Content Security Policy that only allows images from Cloudinary and OpenStreetMap. If you add another image or tile host, add it to `img-src` in `client/vercel.json`.
+
+`TRUST_PROXY=2` tells the API that requests pass through two proxies (Vercel, then Render), so rate limits see the visitor's real IP. Someone calling the Render URL directly could fake that header. At this size, that only lets them dodge the per-IP limits on the direct URL. The per-user limits still apply.
+
 ## Useful scripts
 
-| Command             | What it does                                       |
-| ------------------- | -------------------------------------------------- |
-| `pnpm dev`          | runs the client and the api together               |
-| `pnpm lint`         | eslint over the whole repo                         |
-| `pnpm typecheck`    | typescript checks for client and api               |
-| `pnpm test`         | runs the api tests                                 |
-| `pnpm format`       | formats code with prettier                         |
-| `pnpm db:generate`  | creates a migration from schema changes            |
-| `pnpm db:migrate`   | applies pending migrations                         |
-| `pnpm db:seed`      | adds or updates the species list                   |
-| `pnpm db:seed:demo` | adds 2,000 fake sightings (`--clear` removes them) |
+| Command                 | What it does                                       |
+| ----------------------- | -------------------------------------------------- |
+| `pnpm dev`              | runs the client and the api together               |
+| `pnpm lint`             | eslint over the whole repo                         |
+| `pnpm typecheck`        | typescript checks for client and api               |
+| `pnpm test`             | runs the api tests                                 |
+| `pnpm format`           | formats code with prettier                         |
+| `pnpm db:generate`      | creates a migration from schema changes            |
+| `pnpm db:migrate`       | applies pending migrations                         |
+| `pnpm db:seed`          | adds or updates the species list                   |
+| `pnpm db:seed:demo`     | adds 2,000 fake sightings (`--clear` removes them) |
+| `pnpm make-admin`       | gives a user the admin role                        |
+| `pnpm challenge:create` | creates or updates a campus challenge              |
 
 ## Ports
 

@@ -2,11 +2,11 @@ import { logger } from '../lib/logger.js';
 import { startMaintenance } from './maintenance.js';
 import { closeSuggestionQueue, startSuggestionWorker } from './suggestions.js';
 
-// background workers run inside the api process for now; they live in their own files
-// so they can move to a separate process later without changes
-export async function startJobs() {
+// background work runs inside the api process; each job lives in its own file
+// so it can move to a separate process later without changes
+export function startJobs() {
   const suggestionWorker = startSuggestionWorker();
-  const maintenance = await startMaintenance();
+  const stopMaintenance = startMaintenance();
 
   suggestionWorker.on('failed', (job, err) => {
     logger.warn(
@@ -16,11 +16,7 @@ export async function startJobs() {
   });
 
   return async function stopJobs() {
-    await Promise.all([
-      suggestionWorker.close(),
-      maintenance.worker.close(),
-      maintenance.queue.close(),
-      closeSuggestionQueue(),
-    ]);
+    stopMaintenance();
+    await Promise.all([suggestionWorker.close(), closeSuggestionQueue()]);
   };
 }

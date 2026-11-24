@@ -90,3 +90,14 @@ def test_only_https_cloudinary_urls_are_allowed(url):
 
 def test_cloudinary_url_is_allowed():
     check_image_url("https://res.cloudinary.com/demo/image/upload/sample.jpg")
+
+
+def test_predict_needs_the_api_key_when_one_is_set(client, monkeypatch):
+    monkeypatch.setenv("ML_API_KEY", "secret")
+    body = {"image_url": "https://res.cloudinary.com/x.jpg", "species": SPECIES}
+
+    assert client.post("/predict", json=body).status_code == 401
+    wrong = {"Authorization": "Bearer nope"}
+    assert client.post("/predict", json=body, headers=wrong).status_code == 401
+    right = {"Authorization": "Bearer secret"}
+    assert client.post("/predict", json=body, headers=right).status_code == 200

@@ -1,0 +1,27 @@
+# nightly copy of the production database, kept for 7 days as a workflow artifact.
+# needs the repo to be private (the dump has user emails) and a DATABASE_URL secret
+# set to neon's direct (not pooled) connection string
+name: backup
+
+on:
+  schedule:
+    - cron: '30 21 * * *' # 3:00am india time
+  workflow_dispatch:
+
+jobs:
+  pg-dump:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dump the database
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          docker run --rm -e DATABASE_URL -v "$PWD:/out" postgres:17-alpine \
+            sh -c 'pg_dump "$DATABASE_URL" --format=custom --no-owner --file=/out/wildlife.dump'
+          ls -lh wildlife.dump
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wildlife-db-${{ github.run_id }}
+          path: wildlife.dump
+          retention-days: 7

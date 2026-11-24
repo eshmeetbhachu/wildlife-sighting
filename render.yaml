@@ -1,0 +1,40 @@
+# render blueprint for the api (free plan). in the render dashboard: New > Blueprint > pick this repo.
+# values marked sync: false are asked for once when the blueprint is created
+services:
+  - type: web
+    name: wildlife-api
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter api build
+    startCommand: pnpm --filter api start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: '22'
+      - key: API_PORT
+        value: '10000'
+      # vercel's rewrite plus render's own proxy
+      - key: TRUST_PROXY
+        value: '2'
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: ML_SERVICE_URL
+        sync: false
+      - key: ML_API_KEY
+        sync: false
