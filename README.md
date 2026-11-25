@@ -164,25 +164,25 @@ If the ML service is asleep or missing, nothing breaks: suggestion chips and the
 
 The Share button on a sighting shares a `/s/<id>` link. Vercel passes it to the API, which answers with link-preview tags (the photo, the species and who spotted it, never the location) and sends people straight on to the sighting. The site itself uses `client/public/og.png` as its preview image. To check a preview before posting, paste the link into WhatsApp or X's post composer.
 
-The API refuses to start in production if the Cloudinary keys are placeholders or `CLIENT_URL` isn't https. Vercel adds a Content Security Policy that only allows images from Cloudinary and OpenStreetMap. If you add another image or tile host, add it to `img-src` in `client/vercel.json`.
+The API refuses to start in production if the Cloudinary keys are placeholders or `CLIENT_URL` isn't https. Vercel adds a Content Security Policy that only allows images from Cloudinary and Esri (the map tiles, which have English place names; OpenStreetMap's own tiles label every country in its local script). If you add another image or tile host, add it to `img-src` in `client/vercel.json`.
 
 `TRUST_PROXY=2` tells the API that requests pass through two proxies (Vercel, then Render), so rate limits see the visitor's real IP. Someone calling the Render URL directly could fake that header. At this size, that only lets them dodge the per-IP limits on the direct URL. The per-user limits still apply.
 
 ## Useful scripts
 
-| Command                 | What it does                                       |
-| ----------------------- | -------------------------------------------------- |
-| `pnpm dev`              | runs the client and the api together               |
-| `pnpm lint`             | eslint over the whole repo                         |
-| `pnpm typecheck`        | typescript checks for client and api               |
-| `pnpm test`             | runs the api tests                                 |
-| `pnpm format`           | formats code with prettier                         |
-| `pnpm db:generate`      | creates a migration from schema changes            |
-| `pnpm db:migrate`       | applies pending migrations                         |
-| `pnpm db:seed`          | adds or updates the species list                   |
-| `pnpm db:seed:demo`     | adds 150 fake sightings (`--clear` removes them)   |
-| `pnpm make-admin`       | gives a user the admin role                        |
-| `pnpm challenge:create` | creates or updates a campus challenge              |
+| Command                 | What it does                                     |
+| ----------------------- | ------------------------------------------------ |
+| `pnpm dev`              | runs the client and the api together             |
+| `pnpm lint`             | eslint over the whole repo                       |
+| `pnpm typecheck`        | typescript checks for client and api             |
+| `pnpm test`             | runs the api tests                               |
+| `pnpm format`           | formats code with prettier                       |
+| `pnpm db:generate`      | creates a migration from schema changes          |
+| `pnpm db:migrate`       | applies pending migrations                       |
+| `pnpm db:seed`          | adds or updates the species list                 |
+| `pnpm db:seed:demo`     | adds 150 fake sightings (`--clear` removes them) |
+| `pnpm make-admin`       | gives a user the admin role                      |
+| `pnpm challenge:create` | creates or updates a campus challenge            |
 
 ## Ports
 

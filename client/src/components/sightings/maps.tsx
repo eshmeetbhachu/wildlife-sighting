@@ -1,21 +1,13 @@
 import { useEffect } from 'react';
-import { Circle, CircleMarker, MapContainer, TileLayer, useMap, useMapEvents } from 'react-leaflet';
+import { Circle, CircleMarker, MapContainer, useMap, useMapEvents } from 'react-leaflet';
 import type { LatLng } from '../../types';
+import { BaseTiles } from '../map/BaseTiles';
 
 // all of india until a spot is picked
 const INDIA: LatLng = { lat: 22.5, lng: 79 };
 
 // the marker colour comes from css (.map-pin) so it follows light and dark mode
 const pinStyle = { className: 'map-pin', weight: 3, fillOpacity: 1 };
-
-function Tiles() {
-  return (
-    <TileLayer
-      attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-      url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-    />
-  );
-}
 
 function ClickToPick({ onPick }: { onPick: (point: LatLng) => void }) {
   useMapEvents({
@@ -50,7 +42,7 @@ export function LocationPicker({
       zoom={value ? 15 : 5}
       className="h-64 w-full cursor-crosshair rounded-xl border border-line"
     >
-      <Tiles />
+      <BaseTiles />
       <ClickToPick onPick={onChange} />
       <FollowPin point={value} />
       {value && <CircleMarker center={value} radius={9} pathOptions={pinStyle} />}
@@ -67,7 +59,7 @@ export function LocationMap({ location }: { location: LatLng & { approximate: bo
       scrollWheelZoom={false}
       className="h-56 w-full rounded-xl border border-line"
     >
-      <Tiles />
+      <BaseTiles />
       {location.approximate ? (
         <Circle
           center={location}

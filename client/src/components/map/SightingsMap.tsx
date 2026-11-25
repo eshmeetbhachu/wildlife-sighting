@@ -1,16 +1,9 @@
 import L from 'leaflet';
 import { useEffect, useMemo, useRef } from 'react';
-import {
-  Circle,
-  CircleMarker,
-  MapContainer,
-  Marker,
-  Popup,
-  TileLayer,
-  useMap,
-} from 'react-leaflet';
+import { Circle, CircleMarker, MapContainer, Marker, Popup, useMap } from 'react-leaflet';
 import type { NearMe } from '../../lib/queries';
 import type { LatLng, MapCluster, Sighting, Viewport } from '../../types';
+import { BaseTiles } from './BaseTiles';
 import { SightingPopup } from './SightingPopup';
 import { StackPopup } from './StackPopup';
 
@@ -26,8 +19,9 @@ type SightingsMapProps = {
   onSelect: (id: string) => void;
   // moves the map, e.g. to the visitor's location or to a sighting opened from a link
   jumpTo: MapJump | null;
-  // the open sighting: if it is off screen (opened from a link), the map goes to it once
-  focus: { id: string; location: LatLng } | null;
+  // the open sighting: the map goes to it once if it is off screen, or always when it came
+  // from a shared link (zoomIn), so the visitor sees where it was rather than all of india
+  focus: { id: string; location: LatLng & { approximate: boolean }; zoomIn: boolean } | null;
 };
 
 export type MapJump = { center: LatLng; zoom: number };
@@ -46,10 +40,7 @@ export function SightingsMap({
 }: SightingsMapProps) {
   return (
     <MapContainer center={initialCenter} zoom={initialZoom} className="size-full">
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
+      <BaseTiles />
 
       <ViewportWatcher onChange={onViewportChange} />
       <JumpTo target={jumpTo} />
@@ -159,10 +150,17 @@ function FocusOn({ focus }: { focus: SightingsMapProps['focus'] }) {
   const map = useMap();
   const id = focus?.id;
   const location = focus?.location;
+  const zoomIn = focus?.zoomIn;
 
   useEffect(() => {
-    if (!location || map.getBounds().contains(location)) return;
-    map.setView(location, Math.max(map.getZoom(), 14));
+    if (!location) return;
+
+    if (zoomIn) {
+      // approximate spots are a ~3 km area, zooming in further would only show the shaded circle
+      map.setView(location, location.approximate ? 12 : 14);
+    } else if (!map.getBounds().contains(location)) {
+      map.setView(location, Math.max(map.getZoom(), 14));
+    }
     // only when a different sighting opens, not when its data refreshes
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, id]);

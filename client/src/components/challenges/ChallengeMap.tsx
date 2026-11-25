@@ -1,6 +1,7 @@
 import L from 'leaflet';
-import { Circle, MapContainer, TileLayer } from 'react-leaflet';
+import { Circle, MapContainer } from 'react-leaflet';
 import type { LatLng, Sighting } from '../../types';
+import { BaseTiles } from '../map/BaseTiles';
 import { SightingMarker } from '../map/SightingsMap';
 
 type ChallengeMapProps = {
@@ -20,10 +21,7 @@ export function ChallengeMap({ center, radiusM, sightings }: ChallengeMapProps) 
       scrollWheelZoom={false}
       className="h-72 w-full rounded-2xl border border-line"
     >
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
+      <BaseTiles />
       <Circle
         center={center}
         radius={radiusM}
