@@ -8,6 +8,24 @@ import { PageLoader } from './ui/PageLoader';
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent-soft ${isActive ? 'text-accent' : ''}`;
 
+function TrophyIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="size-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z" />
+      <path d="M17 6h3a3 3 0 0 1-3 4M7 6H4a3 3 0 0 0 3 4" />
+    </svg>
+  );
+}
+
 export function Layout() {
   const { user, loading } = useAuth();
 
@@ -18,15 +36,22 @@ export function Layout() {
     <div className="min-h-dvh">
       <header className="relative z-10 border-b border-line bg-surface/80 backdrop-blur">
         <nav className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-4">
-          <div className="flex items-center gap-2 sm:gap-4">
+          <div className="flex items-center gap-1 sm:gap-4">
             <Logo />
-            <NavLink to="/" end className={navLinkClass}>
+            {/* phones are short on room: the logo already leads to the map, and the leaderboard is an icon */}
+            <NavLink to="/" end className={(state) => `hidden sm:block ${navLinkClass(state)}`}>
               Map
             </NavLink>
             <NavLink to="/sightings" end className={navLinkClass}>
               Sightings
             </NavLink>
-            {/* on phones it lives in the user menu, there isn't room in the bar */}
+            <NavLink
+              to="/leaderboard"
+              aria-label="Leaderboard"
+              className={(state) => `sm:hidden ${navLinkClass(state)}`}
+            >
+              <TrophyIcon />
+            </NavLink>
             <NavLink
               to="/leaderboard"
               className={(state) => `hidden sm:block ${navLinkClass(state)}`}

@@ -61,14 +61,6 @@ export function UserMenu({ user }: { user: CurrentUser }) {
           <Link to="/profile" role="menuitem" className={itemClass} onClick={() => setOpen(false)}>
             Profile
           </Link>
-          <Link
-            to="/leaderboard"
-            role="menuitem"
-            className={`${itemClass} sm:hidden`}
-            onClick={() => setOpen(false)}
-          >
-            Leaderboard
-          </Link>
           <Link to="/about" role="menuitem" className={itemClass} onClick={() => setOpen(false)}>
             About
           </Link>
