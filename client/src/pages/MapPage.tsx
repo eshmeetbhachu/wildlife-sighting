@@ -68,9 +68,12 @@ export function MapPage() {
   const selectedId = params.get('s');
   const selected = useSighting(selectedId ?? '', Boolean(selectedId));
 
+  // the sighting a shared link pointed at, the map zooms in on it once it loads
+  const [linkedId] = useState(() => params.get('s'));
+
   // first visit without a position in the link: start where the visitor is, if they allow it
   useEffect(() => {
-    if (initialView.fromLink || !navigator.geolocation) return;
+    if (initialView.fromLink || linkedId || !navigator.geolocation) return;
 
     navigator.geolocation.getCurrentPosition(
       ({ coords }) =>
@@ -78,7 +81,7 @@ export function MapPage() {
       () => {},
       { timeout: 10_000, maximumAge: 10 * 60_000 },
     );
-  }, [initialView.fromLink]);
+  }, [initialView.fromLink, linkedId]);
 
   // wait for the map to settle before asking the api
   const settledViewport = useDebouncedValue(viewport, 300);
@@ -155,6 +158,9 @@ export function MapPage() {
 
   const activeFilters = countActiveFilters(filters);
 
+  // the welcome card steps aside while a sighting is open
+  const showIntro = !loading && !user && !selectedId;
+
   return (
     <div className="flex h-[calc(100dvh-57px)]">
       <aside className="hidden w-[340px] shrink-0 space-y-6 overflow-y-auto border-r border-line bg-surface p-4 lg:block">
@@ -175,7 +181,15 @@ export function MapPage() {
           selectedId={selectedId}
           onSelect={selectSighting}
           jumpTo={jumpTo}
-          focus={selected.data ? { id: selected.data.id, location: selected.data.location } : null}
+          focus={
+            selected.data
+              ? {
+                  id: selected.data.id,
+                  location: selected.data.location,
+                  zoomIn: selected.data.id === linkedId,
+                }
+              : null
+          }
         />
 
         {selectedId && isDesktop && <SightingPanel id={selectedId} onClose={closeSighting} />}
@@ -186,8 +200,15 @@ export function MapPage() {
 
         <div className="absolute inset-x-3 top-16 z-10 space-y-2 lg:inset-x-auto lg:top-3 lg:left-1/2 lg:w-96 lg:-translate-x-1/2">
           <ChallengeBanner />
-          {!loading && !user && <GuestIntro />}
+          {showIntro && isDesktop && <GuestIntro />}
         </div>
+
+        {/* on phones the card sits at the bottom, so it doesn't cover the north of the map */}
+        {showIntro && !isDesktop && (
+          <div className="absolute inset-x-3 bottom-20 z-10">
+            <GuestIntro />
+          </div>
+        )}
 
         <div className="absolute bottom-6 left-3 z-10 hidden max-w-md lg:block">
           <MapLegend />
@@ -218,11 +239,7 @@ export function MapPage() {
       </BottomSheet>
 
       {selectedId && !isDesktop && (
-        <BottomSheet
-          title={selected.data?.species?.commonName ?? 'Sighting'}
-          open
-          onClose={closeSighting}
-        >
+        <BottomSheet title="Sighting" open onClose={closeSighting}>
           <SightingPanelContent id={selectedId} />
         </BottomSheet>
       )}
