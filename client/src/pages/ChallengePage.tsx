@@ -8,12 +8,14 @@ import { ApiError } from '../lib/api';
 import { FILTER_GROUPS } from '../lib/filters';
 import { useChallenge } from '../lib/queries';
 import type { ChallengeDetail } from '../types';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const dayFormat = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' });
 
 export function ChallengePage() {
   const { slug = '' } = useParams();
   const { data, error, isPending } = useChallenge(slug);
+  usePageTitle(data?.challenge.title);
 
   if (isPending) return <PageLoader />;
 

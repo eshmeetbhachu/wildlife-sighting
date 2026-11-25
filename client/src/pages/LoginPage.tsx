@@ -6,8 +6,10 @@ import { Button } from '../components/ui/Button';
 import { FormError } from '../components/ui/FormError';
 import { TextField } from '../components/ui/TextField';
 import { formErrors, type FieldErrors } from '../lib/api';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export function LoginPage() {
+  usePageTitle('Log in');
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();

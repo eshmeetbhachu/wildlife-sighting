@@ -6,6 +6,7 @@ import { PageLoader } from '../components/ui/PageLoader';
 import { timeAgo } from '../lib/format';
 import { useModerate, useModerationQueue } from '../lib/queries';
 import type { ReportCount } from '../types';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const REASON_LABELS: Record<ReportCount['reason'], string> = {
   not_wildlife: 'not wildlife',
@@ -15,6 +16,7 @@ const REASON_LABELS: Record<ReportCount['reason'], string> = {
 };
 
 export function AdminReportsPage() {
+  usePageTitle('Reports');
   const { user } = useAuth();
 
   if (user?.role !== 'admin') return <Navigate to="/" replace />;

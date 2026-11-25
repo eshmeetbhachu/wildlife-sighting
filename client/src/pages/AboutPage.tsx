@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export function AboutPage() {
+  usePageTitle('About');
   return (
     <article className="mx-auto max-w-2xl space-y-8">
       <header className="space-y-2">

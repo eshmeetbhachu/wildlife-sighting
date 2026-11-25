@@ -14,11 +14,13 @@ import { ApiError } from '../lib/api';
 import { formatDateTime, groupLabels } from '../lib/format';
 import { useDeleteSighting, useSighting } from '../lib/queries';
 import type { Sighting } from '../types';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export function SightingDetailPage() {
   const { id = '' } = useParams();
   const { user } = useAuth();
   const { data: sighting, error, isPending } = useSighting(id);
+  usePageTitle(sighting && (sighting.species?.commonName ?? 'Unknown species'));
 
   if (isPending) return <PageLoader />;
 

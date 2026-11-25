@@ -5,9 +5,11 @@ import { FormError } from '../components/ui/FormError';
 import { PageLoader } from '../components/ui/PageLoader';
 import { ApiError } from '../lib/api';
 import { useUserProfile } from '../lib/queries';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export function PublicProfilePage() {
   const { username = '' } = useParams();
+  usePageTitle(`@${username}`);
   const { data, error, isPending } = useUserProfile(username);
 
   if (isPending) return <PageLoader />;

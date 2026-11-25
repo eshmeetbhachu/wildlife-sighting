@@ -3,10 +3,12 @@ import { Link } from 'react-router';
 import { Tabs } from '../components/profile/ProfileTabs';
 import { SightingGrid } from '../components/sightings/SightingGrid';
 import { useModelStats } from '../lib/queries';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 type Tab = 'all' | 'needs_id';
 
 export function SightingsPage() {
+  usePageTitle('Sightings');
   const [tab, setTab] = useState<Tab>('all');
   const { data: modelStats } = useModelStats();
 

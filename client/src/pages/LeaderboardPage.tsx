@@ -4,10 +4,12 @@ import { LeaderboardTable } from '../components/LeaderboardTable';
 import { FormError } from '../components/ui/FormError';
 import { PageLoader } from '../components/ui/PageLoader';
 import { useLeaderboard } from '../lib/queries';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const weekFormat = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'long' });
 
 export function LeaderboardPage() {
+  usePageTitle('Leaderboard');
   const { data, error, isPending } = useLeaderboard();
 
   if (isPending) return <PageLoader />;

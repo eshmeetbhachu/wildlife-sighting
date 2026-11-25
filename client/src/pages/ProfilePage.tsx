@@ -4,9 +4,11 @@ import { ProfileTabs } from '../components/profile/ProfileTabs';
 import { FormError } from '../components/ui/FormError';
 import { PageLoader } from '../components/ui/PageLoader';
 import { useMe } from '../lib/queries';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 // loads from /users/me rather than the cached session, so the stats are always fresh
 export function ProfilePage() {
+  usePageTitle('Your profile');
   const { data, error, isPending } = useMe();
 
   if (isPending) return <PageLoader />;

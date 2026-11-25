@@ -11,6 +11,7 @@ import { MAX_PHOTO_BYTES, readPhotoMetadata, uploadPhoto, type UploadedPhoto } f
 import { useCreateSighting } from '../lib/queries';
 import { useSpeciesSuggestions } from '../lib/suggestions';
 import type { LatLng, Species } from '../types';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 type UploadState =
   | { status: 'idle' }
@@ -19,6 +20,7 @@ type UploadState =
   | { status: 'error'; message: string };
 
 export function NewSightingPage() {
+  usePageTitle('Add a sighting');
   const navigate = useNavigate();
   const createSighting = useCreateSighting();
 
