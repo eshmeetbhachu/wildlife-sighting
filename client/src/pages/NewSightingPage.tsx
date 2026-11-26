@@ -7,7 +7,14 @@ import { Button } from '../components/ui/Button';
 import { FormError } from '../components/ui/FormError';
 import { formErrors, type FieldErrors } from '../lib/api';
 import { toDateTimeInputValue } from '../lib/format';
-import { MAX_PHOTO_BYTES, readPhotoMetadata, uploadPhoto, type UploadedPhoto } from '../lib/photo';
+import {
+  MAX_PHOTO_BYTES,
+  locationHintFor,
+  readPhotoMetadata,
+  uploadPhoto,
+  type LocationHint,
+  type UploadedPhoto,
+} from '../lib/photo';
 import { useCreateSighting } from '../lib/queries';
 import { useSpeciesSuggestions } from '../lib/suggestions';
 import type { LatLng, Species } from '../types';
@@ -31,6 +38,7 @@ export function NewSightingPage() {
   const [location, setLocation] = useState<LatLng | null>(null);
   const [locationSource, setLocationSource] = useState<'exif' | 'manual'>('manual');
   const [editingLocation, setEditingLocation] = useState(false);
+  const [locationHint, setLocationHint] = useState<LocationHint | null>(null);
   const [observedAt, setObservedAt] = useState(() => toDateTimeInputValue(new Date()));
   const [takenFromPhoto, setTakenFromPhoto] = useState(false);
 
@@ -66,7 +74,7 @@ export function NewSightingPage() {
     }
   }
 
-  async function handlePhoto(e: ChangeEvent<HTMLInputElement>) {
+  async function handlePhoto(e: ChangeEvent<HTMLInputElement>, fromCamera: boolean) {
     const picked = e.target.files?.[0];
     e.target.value = '';
     if (!picked) return;
@@ -84,12 +92,22 @@ export function NewSightingPage() {
     startUpload(picked);
 
     const metadata = await readPhotoMetadata(picked);
+    const hint = locationHintFor(metadata, fromCamera);
 
     setLocation(metadata.location);
     setLocationSource(metadata.location ? 'exif' : 'manual');
     setEditingLocation(!metadata.location);
+    setLocationHint(hint);
     setTakenFromPhoto(Boolean(metadata.takenAt));
-    if (metadata.takenAt) setObservedAt(toDateTimeInputValue(metadata.takenAt));
+
+    if (metadata.takenAt) {
+      setObservedAt(toDateTimeInputValue(metadata.takenAt));
+    } else if (fromCamera) {
+      setObservedAt(toDateTimeInputValue(new Date()));
+    }
+
+    // a photo taken just now was taken right here, so the phone's position is the right one
+    if (hint === 'camera') locateMe();
   }
 
   function pickLocation(point: LatLng) {
@@ -97,10 +115,11 @@ export function NewSightingPage() {
     setLocationSource('manual');
   }
 
-  function useMyLocation() {
+  function locateMe() {
     navigator.geolocation.getCurrentPosition(
       (pos) => pickLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
       () => setError('Could not get your location, tap the map instead'),
+      { enableHighAccuracy: true, timeout: 15_000 },
     );
   }
 
@@ -147,7 +166,10 @@ export function NewSightingPage() {
         <FormError message={error} />
 
         <div className="grid gap-6 sm:grid-cols-[220px_1fr]">
-          <PhotoField file={file} previewUrl={previewUrl} onPick={handlePhoto} />
+          <div className="space-y-2">
+            <PhotoField file={file} previewUrl={previewUrl} onPick={(e) => handlePhoto(e, false)} />
+            <CameraButton onPick={(e) => handlePhoto(e, true)} />
+          </div>
 
           <div className="space-y-3 text-sm">
             <p className="font-medium">Photo</p>
@@ -210,12 +232,15 @@ export function NewSightingPage() {
               </p>
               <button
                 type="button"
-                onClick={useMyLocation}
+                onClick={locateMe}
                 className="text-sm font-medium text-accent hover:underline"
               >
                 Use my location
               </button>
             </div>
+            {locationHint && (
+              <LocationHintText hint={locationHint} hasLocation={Boolean(location)} />
+            )}
             <LocationPicker value={location} onChange={pickLocation} />
             {fieldErrors.location && (
               <p className="text-xs text-danger">Pick a location on the map</p>
@@ -350,5 +375,51 @@ function PhotoField({
         aria-label={file ? 'Change photo' : 'Choose photo'}
       />
     </label>
+  );
+}
+
+// opens the camera straight away on phones (a file picker on computers)
+function CameraButton({ onPick }: { onPick: (e: ChangeEvent<HTMLInputElement>) => void }) {
+  return (
+    <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-line px-3 py-2 text-sm font-medium hover:border-accent sm:hidden">
+      <span aria-hidden>📸</span> Take a photo now
+      <input
+        type="file"
+        accept="image/*"
+        capture="environment"
+        onChange={onPick}
+        className="sr-only"
+        aria-label="Take a photo with the camera"
+      />
+    </label>
+  );
+}
+
+function LocationHintText({ hint, hasLocation }: { hint: LocationHint; hasLocation: boolean }) {
+  if (hint === 'camera') {
+    return (
+      <p className="text-xs text-muted">
+        {hasLocation
+          ? 'Using where you are now, since the photo was just taken. Tap the map to adjust it.'
+          : 'Getting your current location… allow location access, or tap the map.'}
+      </p>
+    );
+  }
+
+  if (hint === 'recent') {
+    return (
+      <p className="rounded-lg bg-accent-soft px-3 py-2 text-xs">
+        This photo has no location data, but it was taken in the last hour. If you are still there,
+        press <strong>Use my location</strong>. Otherwise tap the map.
+      </p>
+    );
+  }
+
+  return (
+    <p className="text-xs text-muted">
+      This photo has no location data. Phones leave it out when the camera&apos;s location setting
+      is off, and apps like WhatsApp remove it when photos are shared. Tap the map to show where you
+      saw it.
+    </p>
   );
 }

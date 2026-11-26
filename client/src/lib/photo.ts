@@ -34,6 +34,25 @@ export async function readPhotoMetadata(file: File): Promise<PhotoMetadata> {
   };
 }
 
+// why a photo has no location, so the form can say what to do next:
+// camera = taken just now with the camera, so the phone's position is used instead
+// recent = picked from the gallery, taken in the last hour, the user may still be there
+// none = no location and no reason to think the user is still at the spot
+export type LocationHint = 'camera' | 'recent' | 'none';
+
+const RECENT_MS = 60 * 60 * 1000;
+
+export function locationHintFor(
+  metadata: PhotoMetadata,
+  fromCamera: boolean,
+  now = Date.now(),
+): LocationHint | null {
+  if (metadata.location) return null;
+  if (fromCamera) return 'camera';
+  if (metadata.takenAt && now - metadata.takenAt.getTime() < RECENT_MS) return 'recent';
+  return 'none';
+}
+
 type PreparedPhoto = { blob: Blob; width: number; height: number };
 
 // shrinks the photo to 2048px and re-encodes it as jpeg, which also drops all exif data (gps included)
