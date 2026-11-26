@@ -36,6 +36,14 @@ const envSchema = z.object({
   BREVO_API_KEY: emptyAsUnset(z.string().optional()),
   EMAIL_FROM: emptyAsUnset(z.email().optional()),
   EMAIL_FROM_NAME: z.string().default('Wildlife Sighting Map'),
+  // switches for running more than one api process. the defaults suit a single free server:
+  // redis = count the strict rate limits in redis, so all processes share them
+  RATE_LIMIT_STORE: z.enum(['memory', 'redis']).default('memory'),
+  // false = this process only serves http, and `pnpm start:worker` runs the background jobs
+  RUN_WORKER: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((value) => value === 'true'),
 });
 
 const PLACEHOLDERS = ['your-cloud-name', 'your-api-key', 'your-api-secret'];

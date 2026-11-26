@@ -114,7 +114,17 @@ Emails go out through [Brevo](https://www.brevo.com)'s free plan (300 a day). Wi
 
 Every `/api` route allows 1,000 requests per 15 minutes per IP. Writes have tighter limits, counted per user when logged in: login 10 / 15 min, sign up 5 / hour, posting a sighting 30 / hour, comments 20 / 10 min, votes 60 / 10 min, reports 20 / hour. Limits are kept in memory, which is fine for a single API process. Request bodies are capped at 20 KB.
 
+Asking for emails (a new verification link or a password reset) is limited to 5 an hour.
+
 Logs are JSON lines in production and readable output locally (`LOG_LEVEL` sets the detail). Every response carries an `X-Request-Id`. Server errors show the first 8 characters of it to the user ("ref 1a2b3c4d"), so a bug report can be matched to a log line. If the website crashes, it shows a reload screen and posts the error to `/api/client-errors`, so crashes end up in the same log.
+
+### Scaling switches
+
+The defaults suit one free server. If traffic grows enough to run more than one API process, three things are ready:
+
+- **Shared rate limits:** set `RATE_LIMIT_STORE=redis` and the strict limits (login, sign-up, posting, comments, votes, reports, emails) are counted in Redis, so every process shares them. The loose 1,000-per-15-minutes limit stays in memory on purpose. Counting every request in Redis would use up Upstash's free 500,000 commands a month.
+- **Separate worker:** set `RUN_WORKER=false` on the API processes and run one `pnpm start:worker` (`pnpm dev:worker` locally). It runs the suggestion queue and the daily cleanup. Render's background workers aren't free, so the live site keeps the worker inside the API.
+- **Leaderboard cache:** the top of the weekly board is worked out at most once a minute and shared by every visitor. Your own rank is still live. This is always on.
 
 ### Moderation
 

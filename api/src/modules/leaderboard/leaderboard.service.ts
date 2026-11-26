@@ -1,5 +1,7 @@
 import { sql } from 'drizzle-orm';
+import { env } from '../../config/env.js';
 import { db } from '../../db/client.js';
+import { cached } from '../../lib/cache.js';
 
 const TOP = 20;
 
@@ -39,11 +41,19 @@ function toEntry(row: Row) {
   };
 }
 
-export async function getWeeklyLeaderboard(viewerId?: string) {
-  const [top, start] = await Promise.all([
+// the top of the board is the same for everyone, so it is worked out at most once a minute.
+// tests need to see changes straight away
+const CACHE_MS = env.NODE_ENV === 'test' ? 0 : 60_000;
+
+const topOfBoard = cached(CACHE_MS, () =>
+  Promise.all([
     db.execute<Row>(sql`SELECT * FROM (${ranked}) r ORDER BY rank, username LIMIT ${TOP}`),
     db.execute<{ start: Date }>(sql`SELECT ${weekStart} AS start`),
-  ]);
+  ]),
+);
+
+export async function getWeeklyLeaderboard(viewerId?: string) {
+  const [top, start] = await topOfBoard();
 
   // the viewer's own row, so they can see where they stand even outside the top 20
   const me = viewerId

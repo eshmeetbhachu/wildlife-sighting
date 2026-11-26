@@ -7,7 +7,8 @@ const server = app.listen(env.API_PORT, () => {
   logger.info(`API running on port ${env.API_PORT}`);
 });
 
-const stopJobs = startJobs();
+// background jobs run here unless they have their own process (src/worker.ts)
+const stopJobs = env.RUN_WORKER ? startJobs() : async () => {};
 
 // let running jobs finish before the process exits (ctrl+c, or a restart in production)
 async function shutdown() {

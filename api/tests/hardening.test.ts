@@ -60,7 +60,14 @@ describe('rate limits', () => {
     const mini = express();
     mini.get(
       '/',
-      createLimiter({ windowMs: 60_000, limit, message: 'slow down', skipInTests: false }),
+      createLimiter({
+        name: 'test',
+        windowMs: 60_000,
+        limit,
+        message: 'slow down',
+        store: 'memory',
+        skipInTests: false,
+      }),
       (_req, res) => {
         res.json({ ok: true });
       },
