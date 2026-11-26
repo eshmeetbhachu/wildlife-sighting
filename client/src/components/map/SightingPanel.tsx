@@ -4,6 +4,7 @@ import { useComments, useIdentifications, useSighting } from '../../lib/queries'
 import { ShareButton } from '../sightings/ShareButton';
 import { StatusBadge } from '../sightings/StatusBadge';
 import { FormError } from '../ui/FormError';
+import { SpeciesAbout } from '../sightings/SpeciesAbout';
 import { PageLoader } from '../ui/PageLoader';
 
 // the details of one sighting next to the map: photo, species, a short description and who saw it
@@ -35,14 +36,12 @@ export function SightingPanelContent({ id }: { id: string }) {
         {species && <p className="text-sm text-muted italic">{species.scientificName}</p>}
       </div>
 
-      {species?.description ? (
-        <p className="text-sm leading-relaxed">{species.description}</p>
+      {species ? (
+        <SpeciesAbout species={species} />
       ) : (
-        !species && (
-          <p className="text-sm text-muted">
-            The poster wasn&apos;t sure what this is. Open the sighting to suggest a species.
-          </p>
-        )
+        <p className="text-sm text-muted">
+          The poster wasn&apos;t sure what this is. Open the sighting to suggest a species.
+        </p>
       )}
 
       <div className="space-y-1 text-sm">

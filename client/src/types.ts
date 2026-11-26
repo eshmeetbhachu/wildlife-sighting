@@ -28,6 +28,7 @@ export type Species = {
   group: SpeciesGroup;
   // only sent with a single sighting or species, not in lists
   description?: string;
+  wikipediaUrl?: string | null;
 };
 
 export type LatLng = { lat: number; lng: number };

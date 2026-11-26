@@ -44,7 +44,11 @@ speciesRouter.get('/', async (req, res) => {
 speciesRouter.get('/:id', async (req, res) => {
   const { id } = parse(z.object({ id: z.coerce.number().int().positive() }), req.params);
   const [found] = await db
-    .select({ ...speciesFields, description: species.description })
+    .select({
+      ...speciesFields,
+      description: species.description,
+      wikipediaUrl: species.wikipediaUrl,
+    })
     .from(species)
     .where(eq(species.id, id));
 

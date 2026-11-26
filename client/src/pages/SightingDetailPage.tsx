@@ -14,6 +14,7 @@ import { ApiError } from '../lib/api';
 import { formatDateTime, groupLabels } from '../lib/format';
 import { useDeleteSighting, useSighting } from '../lib/queries';
 import type { Sighting } from '../types';
+import { SpeciesAbout } from '../components/sightings/SpeciesAbout';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 export function SightingDetailPage() {
@@ -72,9 +73,7 @@ export function SightingDetailPage() {
           </div>
           <h1 className="text-2xl font-semibold">{species?.commonName ?? 'Unknown species'}</h1>
           {species && <p className="text-sm text-muted italic">{species.scientificName}</p>}
-          {species?.description && (
-            <p className="pt-2 text-sm leading-relaxed">{species.description}</p>
-          )}
+          {species && <SpeciesAbout species={species} className="pt-2" />}
           {sighting.modelSuggestion && (
             <p className="pt-1 text-xs text-muted">
               Model&apos;s guess:{' '}

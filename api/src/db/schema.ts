@@ -64,6 +64,8 @@ export const species = pgTable('species', {
   group: speciesGroup('group').notNull(),
   // a short note shown in the map side panel and on sighting pages
   description: text('description').notNull().default(''),
+  // a wikipedia article for species without a hand-written description (and as "read more")
+  wikipediaUrl: text('wikipedia_url'),
   // sensitive species only show an approximate location to other people
   isSensitive: boolean('is_sensitive').notNull().default(false),
 });

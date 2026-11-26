@@ -6,4 +6,6 @@ export type SpeciesSeed = {
   description: string;
   // poached, trafficked or easily disturbed, so the exact location stays hidden
   isSensitive?: boolean;
+  // a wikipedia article, shown as "read more" (and as the only text when there is no description)
+  wikipediaUrl?: string | null;
 };

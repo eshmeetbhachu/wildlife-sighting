@@ -45,9 +45,14 @@ Photos go straight from the browser to Cloudinary. Create a free account at clou
 
 ### Species list
 
-About 350 common species from across India (birds, mammals, reptiles, amphibians, insects and a few others), each with a short description shown on the map's side panel and on sighting pages. They live in [api/src/db/seed/species/](api/src/db/seed/species/), one file per group. Edit them and run `pnpm db:seed` again. Existing species are updated, not duplicated. Species marked `isSensitive` only ever show an approximate location to other people.
+About 1,250 species from across India: 651 birds, 127 mammals, 121 reptiles, 61 amphibians, 256 insects and 37 others (mostly spiders). They live in [api/src/db/seed/species/](api/src/db/seed/species/):
 
-The ML model can only suggest names from this list. In a test on 75 real iNaturalist photos, its first guess was right 81% of the time and the right answer was in its top 3 suggestions 91% of the time.
+- About 350 common species are written by hand, one file per group, each with a short description shown in the map's side panel and on sighting pages.
+- `inaturalist.ts` adds about 900 more: the species with the most research-grade iNaturalist observations in India. They have no description; the website links to their Wikipedia article instead. Species iNaturalist lists as threatened are marked sensitive.
+
+Edit the files and run `pnpm db:seed` again. Existing species are updated, not duplicated. Species marked `isSensitive` (166 of them) only ever show an approximate location to other people.
+
+The ML model can only suggest names from this list. With the earlier list of 349 species, a test on 75 real iNaturalist photos got the first guess right 81% of the time and had the right answer in the top 3 suggestions 91% of the time. A longer list means more look-alikes, so expect these numbers to be lower now.
 
 ### Demo data for the map
 

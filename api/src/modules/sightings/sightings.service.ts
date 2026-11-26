@@ -310,14 +310,18 @@ export async function getSighting(id: string, viewerId?: string) {
   // the species description is only sent on the detail view, lists stay small
   const [details] = row.species
     ? await db
-        .select({ description: species.description })
+        .select({ description: species.description, wikipediaUrl: species.wikipediaUrl })
         .from(species)
         .where(eq(species.id, row.species.id))
     : [];
 
   return {
     ...dto,
-    species: dto.species && { ...dto.species, description: details?.description ?? '' },
+    species: dto.species && {
+      ...dto.species,
+      description: details?.description ?? '',
+      wikipediaUrl: details?.wikipediaUrl ?? null,
+    },
     modelSuggestion: top ?? null,
   };
 }
