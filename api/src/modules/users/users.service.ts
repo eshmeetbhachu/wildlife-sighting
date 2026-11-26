@@ -26,6 +26,7 @@ export function toCurrentUser(user: User) {
     username: user.username,
     email: user.email,
     role: user.role,
+    emailVerified: user.emailVerifiedAt !== null,
     createdAt: user.createdAt,
   };
 }

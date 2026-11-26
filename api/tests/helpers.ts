@@ -5,7 +5,7 @@ import request from 'supertest';
 import { app } from '../src/app.js';
 import { db } from '../src/db/client.js';
 import type { LatLng } from '../src/db/geography.js';
-import { species } from '../src/db/schema.js';
+import { species, users } from '../src/db/schema.js';
 
 export const CAMPUS: LatLng = { lat: 30.765234, lng: 76.786123 };
 
@@ -27,10 +27,15 @@ export function fakeUpload(folder = 'wildlife/sightings') {
   };
 }
 
-export async function signup(username: string) {
+// most tests need an account that can post, so it is verified straight away
+export async function signup(username: string, { verified = true } = {}) {
   const res = await request(app)
     .post('/api/auth/register')
     .send({ username, email: `${username}@example.com`, password: 'password123' });
+
+  if (verified) {
+    await db.update(users).set({ emailVerifiedAt: new Date() }).where(eq(users.username, username));
+  }
 
   return res.body.accessToken as string;
 }

@@ -19,6 +19,7 @@ import { suggestionsRouter } from './modules/suggestions/suggestions.routes.js';
 import { uploadsRouter } from './modules/uploads/uploads.routes.js';
 import { usersRouter } from './modules/users/users.routes.js';
 import { clientErrorsRouter } from './routes/client-errors.js';
+import { devEmailsRouter } from './routes/dev-emails.js';
 import { healthRouter } from './routes/health.js';
 import { shareRouter } from './routes/share.js';
 
@@ -48,6 +49,10 @@ app.use('/api/suggestions', suggestionsRouter);
 app.use('/api/leaderboard', leaderboardRouter);
 app.use('/api/challenges', challengesRouter);
 app.use('/api/stats', statsRouter);
+
+if (env.NODE_ENV !== 'production') {
+  app.use('/api/dev/emails', devEmailsRouter);
+}
 
 // share links with link-preview tags, outside /api because they are opened directly
 app.use('/s', apiLimiter, shareRouter);

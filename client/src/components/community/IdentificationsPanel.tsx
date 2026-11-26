@@ -64,6 +64,8 @@ export function IdentificationsPanel({ sighting }: { sighting: Sighting }) {
           </Link>{' '}
           to help identify this sighting.
         </p>
+      ) : !user.emailVerified ? (
+        <p className="text-sm text-muted">Confirm your email to help identify this sighting.</p>
       ) : suggesting ? (
         <div className="space-y-2 rounded-xl border border-line p-3">
           <SpeciesPicker value={picked} onChange={setPicked} />

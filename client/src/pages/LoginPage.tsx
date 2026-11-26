@@ -73,6 +73,12 @@ export function LoginPage() {
           required
         />
 
+        <p className="-mt-2 text-right text-xs">
+          <Link to="/forgot-password" className="text-accent hover:underline">
+            Forgot password?
+          </Link>
+        </p>
+
         <Button type="submit" loading={submitting} className="w-full">
           Log in
         </Button>

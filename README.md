@@ -100,6 +100,12 @@ Alongside BioCLIP, the service loads a small general-purpose CLIP model (about 6
 
 A BullMQ worker starts with the API (`pnpm dev`) and uses Redis for species suggestions. Expired refresh tokens are cleaned up by a plain timer, on every start and once a day. It isn't a BullMQ schedule, because a waiting scheduled job makes BullMQ poll Redis every 10 seconds, and that would use up Upstash's free plan.
 
+### Email verification and password reset
+
+New accounts get an email with a link to confirm their address. Until they click it they can browse everything, but can't post, vote, comment or report. Accounts that existed before this was added count as confirmed. The login page has a "Forgot password?" link that emails a reset link (valid 30 minutes, works once). A reset logs the account out everywhere. Links are stored only as hashes, like refresh tokens.
+
+Emails go out through [Brevo](https://www.brevo.com)'s free plan (300 a day). Without `BREVO_API_KEY` (locally and in tests) emails aren't sent: they are written to the API log, and `GET /api/dev/emails?to=<address>` lists them, so you can click the links while developing. That route doesn't exist in production.
+
 ### Rate limits and logging
 
 Every `/api` route allows 1,000 requests per 15 minutes per IP. Writes have tighter limits, counted per user when logged in: login 10 / 15 min, sign up 5 / hour, posting a sighting 30 / hour, comments 20 / 10 min, votes 60 / 10 min, reports 20 / hour. Limits are kept in memory, which is fine for a single API process. Request bodies are capped at 20 KB.
@@ -163,13 +169,15 @@ If the ML service is asleep or missing, nothing breaks: suggestion chips and the
 6. **First admin:** sign up on the live site, then run `DATABASE_URL="<pooled url>" pnpm make-admin <username>` from your machine. Challenges are created the same way.
 7. **Backups:** make the GitHub repo private, then add a `DATABASE_URL` secret (Neon's direct URL). [backup.yml](.github/workflows/backup.yml) dumps the database every night and keeps 7 days. Restore with `pg_restore --no-owner -d "<url>" wildlife.dump`.
 
+**Email (Brevo):** sign up at brevo.com (free). Under **Senders, Domains & Dedicated IPs → Senders**, add the address emails should come from (a Gmail works) and confirm it with the code Brevo sends. Under **SMTP & API → API keys**, create a key. On Render set `BREVO_API_KEY` to the key and `EMAIL_FROM` to that sender address. Without a domain of your own, some emails may land in spam, so the site tells people to check their spam folder.
+
 **Keeping it awake (recommended before you share the link):** create a free monitor on [UptimeRobot](https://uptimerobot.com) that opens `https://<your-site>/api/health` every 10 minutes. That stops Render putting the API to sleep, so the first visitor from a shared post doesn't wait a minute. One always-on service fits in Render's 750 free hours a month, and Redis use stays far below Upstash's limit.
 
 ### Sharing
 
 The Share button on a sighting shares a `/s/<id>` link. Vercel passes it to the API, which answers with link-preview tags (the photo, the species and who spotted it, never the location) and sends people straight on to the sighting. The site itself uses `client/public/og.png` as its preview image. To check a preview before posting, paste the link into WhatsApp or X's post composer.
 
-The API refuses to start in production if the Cloudinary keys are placeholders or `CLIENT_URL` isn't https. Vercel adds a Content Security Policy that only allows images from Cloudinary and Esri (the map tiles, which have English place names; OpenStreetMap's own tiles label every country in its local script). If you add another image or tile host, add it to `img-src` in `client/vercel.json`.
+The API refuses to start in production if the Cloudinary keys are placeholders, `CLIENT_URL` isn't https, or the email settings are missing. Vercel adds a Content Security Policy that only allows images from Cloudinary and Esri (the map tiles, which have English place names; OpenStreetMap's own tiles label every country in its local script). If you add another image or tile host, add it to `img-src` in `client/vercel.json`.
 
 `TRUST_PROXY=2` tells the API that requests pass through two proxies (Vercel, then Render), so rate limits see the visitor's real IP. Someone calling the Render URL directly could fake that header. At this size, that only lets them dodge the per-IP limits on the direct URL. The per-user limits still apply.
 

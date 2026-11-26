@@ -7,6 +7,8 @@ export type PublicUser = {
 export type CurrentUser = PublicUser & {
   email: string;
   role: 'user' | 'admin';
+  // must be true before posting, voting, commenting or reporting
+  emailVerified: boolean;
 };
 
 export type Session = {

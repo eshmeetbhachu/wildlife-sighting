@@ -5,7 +5,21 @@ import { AppError } from '../../lib/errors.js';
 import { parse } from '../../lib/validation.js';
 import { limits } from '../../middleware/rate-limit.js';
 import { findUserById, toCurrentUser } from '../users/users.service.js';
-import { loginSchema, registerSchema } from './auth.schemas.js';
+import { requireAuth } from '../../middleware/require-auth.js';
+import {
+  forgotPasswordSchema,
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+  verifyEmailSchema,
+} from './auth.schemas.js';
+import {
+  requestPasswordReset,
+  resetPassword,
+  sendVerificationEmail,
+  sendVerificationEmailInBackground,
+  verifyEmail,
+} from './email.service.js';
 import {
   REFRESH_TOKEN_TTL_MS,
   authenticate,
@@ -38,6 +52,7 @@ export const authRouter = Router();
 authRouter.post('/register', limits.signup, async (req, res) => {
   const input = parse(registerSchema, req.body);
   const user = await registerUser(input);
+  sendVerificationEmailInBackground(user);
 
   sendSession(res, user, await issueTokens(user.id), 201);
 });
@@ -77,6 +92,39 @@ authRouter.post('/logout', async (req, res) => {
   if (token) {
     await endSession(token);
   }
+
+  res.clearCookie(COOKIE_NAME, cookieOptions);
+  res.status(204).end();
+});
+
+authRouter.post('/verify-email', limits.emailLink, async (req, res) => {
+  const { token } = parse(verifyEmailSchema, req.body);
+  await verifyEmail(token);
+
+  res.status(204).end();
+});
+
+authRouter.post('/resend-verification', requireAuth, limits.emailSend, async (req, res) => {
+  const user = await findUserById(req.userId!);
+
+  if (user && !user.emailVerifiedAt) {
+    await sendVerificationEmail(user);
+  }
+
+  res.status(204).end();
+});
+
+// the answer is the same whether or not the email has an account
+authRouter.post('/forgot-password', limits.emailSend, async (req, res) => {
+  const { email } = parse(forgotPasswordSchema, req.body);
+  await requestPasswordReset(email);
+
+  res.status(204).end();
+});
+
+authRouter.post('/reset-password', limits.emailLink, async (req, res) => {
+  const { token, password } = parse(resetPasswordSchema, req.body);
+  await resetPassword(token, password);
 
   res.clearCookie(COOKIE_NAME, cookieOptions);
   res.status(204).end();

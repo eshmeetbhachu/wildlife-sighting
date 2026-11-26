@@ -8,15 +8,19 @@ const username = z
   .toLowerCase()
   .pipe(z.string().regex(/^[a-z0-9_]{3,20}$/, '3–20 characters: letters, numbers and underscores'));
 
-export const registerSchema = z.object({
-  username,
-  email,
-  // bcrypt ignores anything after 72 bytes, so cap it there
-  password: z
-    .string()
-    .min(8, 'Password must be at least 8 characters')
-    .max(72, 'Password must be at most 72 characters'),
-});
+// bcrypt ignores anything after 72 bytes, so cap it there
+const newPassword = z
+  .string()
+  .min(8, 'Password must be at least 8 characters')
+  .max(72, 'Password must be at most 72 characters');
+
+export const registerSchema = z.object({ username, email, password: newPassword });
+
+const linkToken = z.string().min(10).max(200);
+
+export const verifyEmailSchema = z.object({ token: linkToken });
+export const forgotPasswordSchema = z.object({ email });
+export const resetPasswordSchema = z.object({ token: linkToken, password: newPassword });
 
 export const loginSchema = z.object({
   email,

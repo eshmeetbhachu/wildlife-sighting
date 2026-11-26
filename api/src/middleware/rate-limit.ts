@@ -65,4 +65,11 @@ export const limits = {
   vote: createLimiter({ windowMs: 10 * MINUTE, limit: 60, message: 'Slow down a little' }),
   report: createLimiter({ windowMs: 60 * MINUTE, limit: 20, message: 'Too many reports for now' }),
   clientError: createLimiter({ windowMs: 10 * MINUTE, limit: 10, message: slowDown }),
+  // sending emails costs quota and can be used to spam an inbox, so it is kept tight
+  emailSend: createLimiter({
+    windowMs: 60 * MINUTE,
+    limit: 5,
+    message: 'Too many emails requested, try again later',
+  }),
+  emailLink: createLimiter({ windowMs: 15 * MINUTE, limit: 20, message: slowDown }),
 };

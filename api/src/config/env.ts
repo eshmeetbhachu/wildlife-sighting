@@ -9,6 +9,10 @@ if (existsSync(rootEnvFile)) {
   process.loadEnvFile(rootEnvFile);
 }
 
+// "KEY=" in a .env file means not set, rather than an empty value
+const emptyAsUnset = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (value === '' ? undefined : value), schema);
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   API_PORT: z.coerce.number().default(4000),
@@ -27,6 +31,11 @@ const envSchema = z.object({
   // how many proxies sit in front of the api (vercel + render in production), so rate limits see the real ip
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
+  // emails (verification, password reset) go out through brevo's api. without a key they are only
+  // logged, which is fine locally and in tests but not in production
+  BREVO_API_KEY: emptyAsUnset(z.string().optional()),
+  EMAIL_FROM: emptyAsUnset(z.email().optional()),
+  EMAIL_FROM_NAME: z.string().default('Wildlife Sighting Map'),
 });
 
 const PLACEHOLDERS = ['your-cloud-name', 'your-api-key', 'your-api-secret'];
@@ -45,6 +54,14 @@ const productionSchema = envSchema.superRefine((value, ctx) => {
       code: 'custom',
       path: ['CLOUDINARY_API_KEY'],
       message: 'Set real Cloudinary keys',
+    });
+  }
+
+  if (!value.BREVO_API_KEY || !value.EMAIL_FROM) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['BREVO_API_KEY'],
+      message: 'Set BREVO_API_KEY and EMAIL_FROM so verification emails can be sent',
     });
   }
 

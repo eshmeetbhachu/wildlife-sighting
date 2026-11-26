@@ -4,13 +4,16 @@ import { GuestOnly, RequireAuth } from './auth/route-guards';
 import { Layout } from './components/Layout';
 import { AboutPage } from './pages/AboutPage';
 import { AdminReportsPage } from './pages/AdminReportsPage';
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LeaderboardPage } from './pages/LeaderboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { PublicProfilePage } from './pages/PublicProfilePage';
 import { SightingsPage } from './pages/SightingsPage';
 import { SignupPage } from './pages/SignupPage';
+import { VerifyEmailPage } from './pages/VerifyEmailPage';
 
 // these pages pull in leaflet (and exif reading), so they are split out of the main bundle
 const MapPage = lazy(() => import('./pages/MapPage').then((m) => ({ default: m.MapPage })));
@@ -35,6 +38,9 @@ export default function App() {
         <Route path="leaderboard" element={<LeaderboardPage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="challenges/:slug" element={<ChallengePage />} />
+        <Route path="verify-email" element={<VerifyEmailPage />} />
+        <Route path="forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="reset-password" element={<ResetPasswordPage />} />
 
         <Route element={<GuestOnly />}>
           <Route path="login" element={<LoginPage />} />

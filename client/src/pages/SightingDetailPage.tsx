@@ -129,7 +129,7 @@ export function SightingDetailPage() {
 
         <div className="flex items-start justify-between gap-2">
           {!sighting.hidden && <ShareButton sighting={sighting} />}
-          {user && !sighting.isOwner && !sighting.hidden && (
+          {user?.emailVerified && !sighting.isOwner && !sighting.hidden && (
             <ReportButton sightingId={sighting.id} />
           )}
         </div>

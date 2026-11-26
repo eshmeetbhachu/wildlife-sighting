@@ -71,6 +71,13 @@
       "when": 1795703659643,
       "tag": "0009_species_wikipedia_links",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795703816336,
+      "tag": "0010_email_verification",
+      "breakpoints": true
     }
   ]
 }

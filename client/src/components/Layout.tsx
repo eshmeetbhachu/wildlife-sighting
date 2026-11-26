@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../auth/auth-context';
 import { Logo } from './Logo';
 import { UserMenu } from './UserMenu';
+import { VerifyEmailNotice } from './VerifyEmailNotice';
 import { PageLoader } from './ui/PageLoader';
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -90,6 +91,13 @@ export function Layout() {
             ))}
         </nav>
       </header>
+
+      {/* a reminder on every page until the email is confirmed (the map keeps its full screen) */}
+      {user && !user.emailVerified && !fullBleed && (
+        <div className="mx-auto max-w-5xl px-4 pt-4">
+          <VerifyEmailNotice email={user.email} />
+        </div>
+      )}
 
       <main className={fullBleed ? undefined : 'mx-auto max-w-5xl px-4 py-10'}>
         {/* pages with a map load on demand, the header stays put meanwhile */}

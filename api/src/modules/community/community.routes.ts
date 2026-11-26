@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { parse } from '../../lib/validation.js';
 import { optionalAuth } from '../../middleware/optional-auth.js';
 import { requireAuth } from '../../middleware/require-auth.js';
+import { requireVerified } from '../../middleware/require-verified.js';
 import { limits } from '../../middleware/rate-limit.js';
 import { getSighting } from '../sightings/sightings.service.js';
 import { addComment, deleteComment, listComments } from './comments.service.js';
@@ -40,28 +41,46 @@ communityRouter.get('/:id/identifications', async (req, res) => {
 });
 
 // sets (or changes) the logged in user's identification
-communityRouter.put('/:id/identifications', requireAuth, limits.vote, async (req, res) => {
-  const { speciesId } = parse(identifySchema, req.body);
-  await identify(sightingId(req.params), req.userId!, speciesId);
+communityRouter.put(
+  '/:id/identifications',
+  requireAuth,
+  requireVerified,
+  limits.vote,
+  async (req, res) => {
+    const { speciesId } = parse(identifySchema, req.body);
+    await identify(sightingId(req.params), req.userId!, speciesId);
 
-  res.json(await votingResult(sightingId(req.params), req.userId!));
-});
+    res.json(await votingResult(sightingId(req.params), req.userId!));
+  },
+);
 
-communityRouter.delete('/:id/identifications', requireAuth, limits.vote, async (req, res) => {
-  await withdrawIdentification(sightingId(req.params), req.userId!);
+communityRouter.delete(
+  '/:id/identifications',
+  requireAuth,
+  requireVerified,
+  limits.vote,
+  async (req, res) => {
+    await withdrawIdentification(sightingId(req.params), req.userId!);
 
-  res.json(await votingResult(sightingId(req.params), req.userId!));
-});
+    res.json(await votingResult(sightingId(req.params), req.userId!));
+  },
+);
 
 communityRouter.get('/:id/comments', optionalAuth, async (req, res) => {
   res.json({ comments: await listComments(sightingId(req.params)) });
 });
 
-communityRouter.post('/:id/comments', requireAuth, limits.comment, async (req, res) => {
-  const { body } = parse(commentSchema, req.body);
+communityRouter.post(
+  '/:id/comments',
+  requireAuth,
+  requireVerified,
+  limits.comment,
+  async (req, res) => {
+    const { body } = parse(commentSchema, req.body);
 
-  res.status(201).json({ comment: await addComment(sightingId(req.params), req.userId!, body) });
-});
+    res.status(201).json({ comment: await addComment(sightingId(req.params), req.userId!, body) });
+  },
+);
 
 communityRouter.delete('/:id/comments/:commentId', requireAuth, async (req, res) => {
   await deleteComment(sightingId(req.params), String(req.params.commentId), req.userId!);

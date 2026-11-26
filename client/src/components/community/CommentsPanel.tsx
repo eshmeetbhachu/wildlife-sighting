@@ -49,7 +49,7 @@ export function CommentsPanel({ sightingId }: { sightingId: string }) {
                     Delete
                   </button>
                 )}
-                {user && comment.user.id !== user.id && (
+                {user?.emailVerified && comment.user.id !== user.id && (
                   <ReportButton sightingId={sightingId} commentId={comment.id} className="ml-2" />
                 )}
               </div>
@@ -59,7 +59,9 @@ export function CommentsPanel({ sightingId }: { sightingId: string }) {
         </ul>
       )}
 
-      {user ? (
+      {user && !user.emailVerified ? (
+        <p className="text-sm text-muted">Confirm your email to join the conversation.</p>
+      ) : user ? (
         <form onSubmit={handleSubmit} className="space-y-2">
           <textarea
             rows={2}

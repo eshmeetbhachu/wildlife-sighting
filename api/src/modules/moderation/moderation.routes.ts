@@ -4,6 +4,7 @@ import { parse } from '../../lib/validation.js';
 import { limits } from '../../middleware/rate-limit.js';
 import { requireAdmin } from '../../middleware/require-admin.js';
 import { requireAuth } from '../../middleware/require-auth.js';
+import { requireVerified } from '../../middleware/require-verified.js';
 import {
   REPORT_REASONS,
   deleteReportedComment,
@@ -20,7 +21,7 @@ const reportSchema = z.object({ reason: z.enum(REPORT_REASONS) });
 // anyone logged in can report, mounted under /api/sightings
 export const reportsRouter = Router();
 
-reportsRouter.post('/:id/report', requireAuth, limits.report, async (req, res) => {
+reportsRouter.post('/:id/report', requireAuth, requireVerified, limits.report, async (req, res) => {
   const { reason } = parse(reportSchema, req.body);
   await reportSighting(String(req.params.id), req.userId!, reason);
 
@@ -30,6 +31,7 @@ reportsRouter.post('/:id/report', requireAuth, limits.report, async (req, res) =
 reportsRouter.post(
   '/:id/comments/:commentId/report',
   requireAuth,
+  requireVerified,
   limits.report,
   async (req, res) => {
     const { reason } = parse(reportSchema, req.body);

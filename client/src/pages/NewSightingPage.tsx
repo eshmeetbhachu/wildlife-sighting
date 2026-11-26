@@ -18,6 +18,7 @@ import {
 import { useCreateSighting } from '../lib/queries';
 import { useSpeciesSuggestions } from '../lib/suggestions';
 import type { LatLng, Species } from '../types';
+import { useAuth } from '../auth/auth-context';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 type UploadState =
@@ -28,6 +29,7 @@ type UploadState =
 
 export function NewSightingPage() {
   usePageTitle('Add a sighting');
+  const { user } = useAuth();
   const navigate = useNavigate();
   const createSighting = useCreateSighting();
 
@@ -152,6 +154,18 @@ export function NewSightingPage() {
           setError(message ?? 'Please fix the highlighted fields');
         },
       },
+    );
+  }
+
+  if (user && !user.emailVerified) {
+    return (
+      <div className="mx-auto max-w-3xl">
+        <h1 className="mb-6 text-2xl font-semibold">Add a sighting</h1>
+        <p className="text-sm text-muted">
+          Once your email is confirmed you can post sightings. Use the link in the email we sent
+          you, then come back here.
+        </p>
+      </div>
     );
   }
 
