@@ -10,7 +10,7 @@
     "typecheck": "pnpm -r typecheck",
     "db:generate": "pnpm --filter api db:generate",
     "db:migrate": "pnpm --filter api db:migrate",
-    "test": "pnpm --filter api test",
+    "test": "pnpm -r test",
     "db:seed": "pnpm --filter api db:seed",
     "db:seed:demo": "pnpm --filter api db:seed:demo",
     "make-admin": "pnpm --filter api make-admin",
