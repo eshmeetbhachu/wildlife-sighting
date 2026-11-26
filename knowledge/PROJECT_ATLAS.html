@@ -1,0 +1,3939 @@
+<title>Wildlife Map Project Atlas</title>
+<meta name="claude:viewport-fit-sides" content="cover" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+/>
+<style>
+  /* layout: a field-guide reference. sticky index on the left, one reading column on the right,
+   species-group colours from the real map legend used as section keys */
+  :root {
+    --bg: #eef2ee;
+    --surface: #ffffff;
+    --sunken: #e3e9e4;
+    --ink: #15201a;
+    --muted: #56665c;
+    --line: #cfd9d1;
+    --accent: #2c6a3c;
+    --accent-soft: #dcebdf;
+    --why: #8a5a12;
+    --why-soft: #f6ead3;
+    --warn: #a2392b;
+    --warn-soft: #f6dfda;
+    --bird: #2f7d4a;
+    --mammal: #b4542c;
+    --reptile: #6a4fb8;
+    --amphibian: #1f7a86;
+    --insect: #a27a17;
+    --other: #4b5563;
+    --font-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+    --font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+      --bg: #0e1411;
+      --surface: #151d18;
+      --sunken: #1b251f;
+      --ink: #e3ebe5;
+      --muted: #9aaba0;
+      --line: #2a372f;
+      --accent: #7cc492;
+      --accent-soft: #1f3326;
+      --why: #e2b260;
+      --why-soft: #2e2512;
+      --warn: #ef8f80;
+      --warn-soft: #3a1f1a;
+      --bird: #6cc28a;
+      --mammal: #e58a62;
+      --reptile: #a891ec;
+      --amphibian: #5ec1cc;
+      --insect: #d6b04e;
+      --other: #a3acb9;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme='dark'] {
+    --bg: #0e1411;
+    --surface: #151d18;
+    --sunken: #1b251f;
+    --ink: #e3ebe5;
+    --muted: #9aaba0;
+    --line: #2a372f;
+    --accent: #7cc492;
+    --accent-soft: #1f3326;
+    --why: #e2b260;
+    --why-soft: #2e2512;
+    --warn: #ef8f80;
+    --warn-soft: #3a1f1a;
+    --bird: #6cc28a;
+    --mammal: #e58a62;
+    --reptile: #a891ec;
+    --amphibian: #5ec1cc;
+    --insect: #d6b04e;
+    --other: #a3acb9;
+    color-scheme: dark;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 16px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 15.5px;
+    line-height: 1.62;
+    margin: 0;
+  }
+  a {
+    color: var(--accent);
+    text-underline-offset: 2px;
+  }
+  a:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  code,
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+  }
+  code {
+    background: var(--sunken);
+    padding: 1px 5px;
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    line-height: 1.15;
+    text-wrap: balance;
+    margin: 0;
+  }
+  h1 {
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  h2 {
+    font-size: 1.85rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  h3 {
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+  h4 {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  p {
+    margin: 0;
+  }
+  ul,
+  ol {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  /* hero */
+  .hero {
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .hero .wrap {
+    padding-block: 2.5rem 2rem;
+    display: grid;
+    gap: 1.1rem;
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .lede {
+    font-size: 1.12rem;
+    color: var(--muted);
+    max-width: 68ch;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+  .stat {
+    border-left: 3px solid var(--accent);
+    padding: 0.15rem 0 0.15rem 0.75rem;
+  }
+  .stat b {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat span {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .legend i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: -1px;
+  }
+
+  /* body layout */
+  .layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 3rem;
+    padding-block: 2rem 4rem;
+  }
+  .toc {
+    position: sticky;
+    top: 16px;
+    align-self: start;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    font-size: 0.86rem;
+  }
+  .toc h4 {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+  }
+  .toc ol {
+    list-style: none;
+    padding: 0;
+    gap: 0.1rem;
+  }
+  .toc a {
+    display: flex;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: var(--ink);
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+  }
+  .toc a:hover {
+    background: var(--accent-soft);
+  }
+  .toc a span {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    min-width: 1.5rem;
+  }
+  .toc-mobile {
+    display: none;
+  }
+
+  main {
+    min-width: 0;
+    display: grid;
+    gap: 4rem;
+  }
+  section {
+    display: grid;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+  section > header {
+    display: grid;
+    gap: 0.4rem;
+    border-top: 2px solid var(--ink);
+    padding-top: 1rem;
+  }
+  section > header .eyebrow {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+  }
+  .key {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .prose {
+    max-width: 72ch;
+    display: grid;
+    gap: 0.9rem;
+  }
+  .sub {
+    display: grid;
+    gap: 0.8rem;
+  }
+
+  /* callouts */
+  .why,
+  .gotcha,
+  .note {
+    border-radius: 10px;
+    padding: 0.9rem 1.1rem;
+    display: grid;
+    gap: 0.4rem;
+    max-width: 78ch;
+  }
+  .why {
+    background: var(--why-soft);
+  }
+  .why > b:first-child,
+  .gotcha > b:first-child,
+  .note > b:first-child {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .why > b:first-child {
+    color: var(--why);
+  }
+  .gotcha {
+    background: var(--warn-soft);
+  }
+  .gotcha > b:first-child {
+    color: var(--warn);
+  }
+  .note {
+    background: var(--accent-soft);
+  }
+  .note > b:first-child {
+    color: var(--accent);
+  }
+
+  /* tables */
+  .tbl {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 0.88rem;
+  }
+  th,
+  td {
+    text-align: left;
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th {
+    background: var(--sunken);
+    font-weight: 600;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  tr:last-child td {
+    border-bottom: none;
+  }
+  td:first-child {
+    white-space: nowrap;
+  }
+  td.wrap-ok {
+    white-space: normal;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .pill {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    padding: 1px 7px;
+    border-radius: 99px;
+    border: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .pill.get {
+    color: var(--bird);
+    border-color: currentColor;
+  }
+  .pill.post {
+    color: var(--reptile);
+    border-color: currentColor;
+  }
+  .pill.put {
+    color: var(--insect);
+    border-color: currentColor;
+  }
+  .pill.delete {
+    color: var(--mammal);
+    border-color: currentColor;
+  }
+  .pill.auth {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-color: transparent;
+  }
+  .pill.admin {
+    color: var(--warn);
+    background: var(--warn-soft);
+    border-color: transparent;
+  }
+
+  /* timeline */
+  .timeline {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .phase {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .phase .when {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    padding-top: 0.2rem;
+  }
+  .phase .when b {
+    display: block;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+  }
+  .phase .body {
+    border-left: 2px solid var(--line);
+    padding-left: 1.25rem;
+    display: grid;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+  .commits {
+    list-style: none;
+    padding: 0;
+    gap: 0.2rem;
+    font-size: 0.88rem;
+  }
+  .commits li {
+    display: flex;
+    gap: 0.6rem;
+  }
+  .commits code {
+    background: none;
+    padding: 0;
+    color: var(--muted);
+    flex: none;
+  }
+
+  /* cards for flows */
+  .grid2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    min-width: 0;
+  }
+  .card h4 {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  pre.mermaid {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 1rem;
+    overflow-x: auto;
+    margin: 0;
+    font-size: 0.85rem;
+    text-align: center;
+  }
+  pre.code {
+    background: var(--sunken);
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+    overflow-x: auto;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.55;
+  }
+  .caption {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  details.more {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  details.more summary {
+    cursor: pointer;
+    padding: 0.7rem 1rem;
+    font-weight: 600;
+  }
+  details.more > div {
+    padding: 0 1rem 1rem;
+    display: grid;
+    gap: 0.8rem;
+  }
+
+  footer.end {
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  footer.end .wrap {
+    padding-block: 1.5rem 2.5rem;
+  }
+
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+    .toc {
+      display: none;
+    }
+    .toc-mobile {
+      display: block;
+    }
+    .grid2 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 560px) {
+    .phase {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.4rem;
+    }
+    .phase .body {
+      padding-left: 0.9rem;
+    }
+    h2 {
+      font-size: 1.5rem;
+    }
+  }
+</style>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="eyebrow">
+      Project atlas · 30.7421° N, 76.8188° E · Sukhna Lake, where testing started
+    </div>
+    <h1>Wildlife Sighting Map</h1>
+    <p class="lede">
+      Everything that went into the project, in one place: every phase and commit, every tool and
+      why we chose it, every table, endpoint and background job, how each feature works, the
+      problems we hit, and how the live site is deployed. Live at
+      <a href="https://wildlife-sighting.vercel.app" target="_blank" rel="noopener"
+        >wildlife-sighting.vercel.app</a
+      >.
+    </p>
+    <div class="stats">
+      <div class="stat"><b>52</b><span>commits over 3 days</span></div>
+      <div class="stat"><b>3</b><span>apps: website, API, ML service</span></div>
+      <div class="stat"><b>39</b><span>HTTP endpoints</span></div>
+      <div class="stat"><b>9</b><span>tables, 9 migrations</span></div>
+      <div class="stat"><b>349</b><span>species with descriptions</span></div>
+      <div class="stat"><b>95</b><span>tests (86 API + 9 ML)</span></div>
+      <div class="stat"><b>₹0</b><span>monthly hosting cost</span></div>
+    </div>
+    <div class="legend" aria-label="Section colour key, taken from the map's species groups">
+      <span><i style="background: var(--bird)"></i>bird · product</span>
+      <span><i style="background: var(--mammal)"></i>mammal · backend</span>
+      <span><i style="background: var(--reptile)"></i>reptile · data</span>
+      <span><i style="background: var(--amphibian)"></i>amphibian · frontend</span>
+      <span><i style="background: var(--insect)"></i>insect · ML</span>
+      <span><i style="background: var(--other)"></i>other · operations</span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap layout">
+  <nav class="toc" aria-label="Contents">
+    <h4>Contents</h4>
+    <ol>
+      <li>
+        <a href="#rules"><span>01</span>Ground rules</a>
+      </li>
+      <li>
+        <a href="#product"><span>02</span>What the site does</a>
+      </li>
+      <li>
+        <a href="#architecture"><span>03</span>Architecture</a>
+      </li>
+      <li>
+        <a href="#timeline"><span>04</span>Build timeline</a>
+      </li>
+      <li>
+        <a href="#stack"><span>05</span>Tools and why</a>
+      </li>
+      <li>
+        <a href="#data"><span>06</span>Database</a>
+      </li>
+      <li>
+        <a href="#api"><span>07</span>API endpoints</a>
+      </li>
+      <li>
+        <a href="#auth"><span>08</span>Accounts and sessions</a>
+      </li>
+      <li>
+        <a href="#photos"><span>09</span>Photos and posting</a>
+      </li>
+      <li>
+        <a href="#privacy"><span>10</span>Location privacy</a>
+      </li>
+      <li>
+        <a href="#map"><span>11</span>The map</a>
+      </li>
+      <li>
+        <a href="#ml"><span>12</span>ML service</a>
+      </li>
+      <li>
+        <a href="#jobs"><span>13</span>Background jobs</a>
+      </li>
+      <li>
+        <a href="#community"><span>14</span>Community IDs</a>
+      </li>
+      <li>
+        <a href="#social"><span>15</span>Leaderboards, badges</a>
+      </li>
+      <li>
+        <a href="#moderation"><span>16</span>Moderation</a>
+      </li>
+      <li>
+        <a href="#challenges"><span>17</span>Challenges</a>
+      </li>
+      <li>
+        <a href="#sharing"><span>18</span>Sharing and previews</a>
+      </li>
+      <li>
+        <a href="#frontend"><span>19</span>Frontend</a>
+      </li>
+      <li>
+        <a href="#hardening"><span>20</span>Security</a>
+      </li>
+      <li>
+        <a href="#ops"><span>21</span>Logging and limits</a>
+      </li>
+      <li>
+        <a href="#testing"><span>22</span>Testing and CI</a>
+      </li>
+      <li>
+        <a href="#deploy"><span>23</span>Deployment</a>
+      </li>
+      <li>
+        <a href="#problems"><span>24</span>Problems we hit</a>
+      </li>
+      <li>
+        <a href="#limits"><span>25</span>Known limits, next</a>
+      </li>
+      <li>
+        <a href="#commands"><span>26</span>Commands</a>
+      </li>
+    </ol>
+  </nav>
+
+  <main>
+    <details class="more toc-mobile">
+      <summary>Contents (26 sections)</summary>
+      <div>
+        <ol>
+          <li><a href="#rules">Ground rules</a></li>
+          <li><a href="#product">What the site does</a></li>
+          <li><a href="#architecture">Architecture</a></li>
+          <li><a href="#timeline">Build timeline</a></li>
+          <li><a href="#stack">Tools and why</a></li>
+          <li><a href="#data">Database</a></li>
+          <li><a href="#api">API endpoints</a></li>
+          <li><a href="#auth">Accounts and sessions</a></li>
+          <li><a href="#photos">Photos and posting</a></li>
+          <li><a href="#privacy">Location privacy</a></li>
+          <li><a href="#map">The map</a></li>
+          <li><a href="#ml">ML service</a></li>
+          <li><a href="#jobs">Background jobs</a></li>
+          <li><a href="#community">Community IDs</a></li>
+          <li><a href="#social">Leaderboards, badges</a></li>
+          <li><a href="#moderation">Moderation</a></li>
+          <li><a href="#challenges">Challenges</a></li>
+          <li><a href="#sharing">Sharing and previews</a></li>
+          <li><a href="#frontend">Frontend</a></li>
+          <li><a href="#hardening">Security</a></li>
+          <li><a href="#ops">Logging and limits</a></li>
+          <li><a href="#testing">Testing and CI</a></li>
+          <li><a href="#deploy">Deployment</a></li>
+          <li><a href="#problems">Problems we hit</a></li>
+          <li><a href="#limits">Known limits, next</a></li>
+          <li><a href="#commands">Commands</a></li>
+        </ol>
+      </div>
+    </details>
+
+    <!-- 01 -->
+    <section id="rules">
+      <header>
+        <div class="eyebrow">
+          <span class="key" style="background: var(--bird)"></span>01 · Product
+        </div>
+        <h2>Ground rules we worked by</h2>
+      </header>
+      <p class="prose">
+        These constraints came first and shaped almost every later decision. When a choice below
+        looks conservative, one of these is usually the reason.
+      </p>
+      <div class="tbl">
+        <table>
+          <thead>
+            <tr>
+              <th>Rule</th>
+              <th>What it meant in practice</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Everything free</td>
+              <td class="wrap-ok">
+                Every hosted piece runs on a free plan: Vercel, Render, Neon, Upstash, Cloudinary,
+                UptimeRobot, GitHub Actions. When Hugging Face put Docker Spaces behind a paid plan,
+                we launched without the ML service instead of paying.
+              </td>
+            </tr>
+            <tr>
+              <td>A website, not an app</td>
+              <td class="wrap-ok">
+                No PWA, no service worker, no install prompt. Just a responsive site that works on
+                phones and computers.
+              </td>
+            </tr>
+            <tr>
+              <td>Medium scale</td>
+              <td class="wrap-ok">
+                Built for a campus or a city, not millions of users. One API process, in-memory rate
+                limits, server-side clustering in SQL instead of a tile server. Simple first, with
+                room to grow.
+              </td>
+            </tr>
+            <tr>
+              <td>CPU only</td>
+              <td class="wrap-ok">
+                No NVIDIA GPU on the dev machine, so the ML had to run on a CPU: CPU-only PyTorch
+                wheels, one image at a time, about 0.15 s per photo.
+              </td>
+            </tr>
+            <tr>
+              <td>Phase by phase, with approval</td>
+              <td class="wrap-ok">
+                Each roadmap phase (0 to 6) and each later change was proposed first, then built
+                only after an "approved".
+              </td>
+            </tr>
+            <tr>
+              <td>Human-style commits</td>
+              <td class="wrap-ok">
+                Messages like "added share links with previews for x and whatsapp". No
+                <code>feat:</code> prefixes, no AI attribution lines.
+              </td>
+            </tr>
+            <tr>
+              <td>Clean code, light comments</td>
+              <td class="wrap-ok">
+                Comments explain why, not what. Lint, format, typecheck and tests stay green before
+                every commit.
+              </td>
+            </tr>
+            <tr>
+              <td>India-wide</td>
+              <td class="wrap-ok">
+                Started as a Chandigarh project (species list, demo data). Widened to all of India
+                before launch: 349 species, the map opens on India, demo data spread over 5 cities.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 02 -->
+    <section id="product">
+      <header>
+        <div class="eyebrow">
+          <span class="key" style="background: var(--bird)"></span>02 · Product
+        </div>
+        <h2>What the site does</h2>
+      </header>
+      <div class="prose">
+        <p>
+          People photograph birds, animals, reptiles, amphibians and insects, pin where they saw
+          them, and post them to a shared map of India. If they don't know the species, the
+          community helps name it. A model (BioCLIP) can suggest likely species from the photo as a
+          hint, but only people's votes decide.
+        </p>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h4>For a visitor (no account)</h4>
+          <ul>
+            <li>Browse the map, filter by group, species, status and date</li>
+            <li>
+              Click a pin: side panel (desktop) or bottom sheet (phone) with photo, description,
+              note
+            </li>
+            <li>Open the full sighting page, see IDs and comments</li>
+            <li>"Near me": sightings within a radius, nearest first</li>
+            <li>Weekly leaderboard, challenge pages, public profiles, About page</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>For a logged-in user</h4>
+          <ul>
+            <li>
+              Post a sighting: photo, location (from EXIF GPS or a map click), date, species or "not
+              sure", note
+            </li>
+            <li>See up to 3 model suggestions as chips while filling in the form</li>
+            <li>Vote on others' species (identifications), change or withdraw a vote</li>
+            <li>Comment, report content, delete own sightings and comments</li>
+            <li>Profile with life list (every species seen) and badges</li>
+            <li>Share a sighting: link preview on X and WhatsApp</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>For an admin</h4>
+          <ul>
+            <li>Review queue at <code>/admin/reports</code>: reported and auto-flagged items</li>
+            <li>Restore (clears reports) or delete for good</li>
+            <li>Made from the command line: <code>pnpm make-admin &lt;username&gt;</code></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>For an organiser</h4>
+          <ul>
+            <li>Create a time-limited challenge in a circle on the map (a campus BioBlitz)</li>
+            <li>Sightings inside the area and dates count automatically</li>
+            <li>
+              Challenge page with its own leaderboard, species found and map; banner on the main map
+              while live
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 -->
+    <section id="architecture">
+      <header>
+        <div class="eyebrow">
+          <span class="key" style="background: var(--other)"></span>03 · Operations
+        </div>
+        <h2>Architecture</h2>
+      </header>
+      <p class="prose">
+        A pnpm monorepo with three apps. The browser only ever talks to one origin (the Vercel
+        site), which forwards <code>/api/*</code> and <code>/s/*</code> to the API on Render. Photos
+        go straight from the browser to Cloudinary and never pass through our servers.
+      </p>
+      <pre class="mermaid">
+flowchart LR
+  B["Browser"] -->|"pages, JS, /api, /s"| V["Vercel<br/>React site (client/)"]
+  V -->|"rewrite /api/* and /s/*"| R["Render<br/>Express API + BullMQ worker (api/)"]
+  B -->|"signed upload"| C[("Cloudinary<br/>photos")]
+  R --> N[("Neon<br/>Postgres + PostGIS")]
+  R --> Q[("Upstash<br/>Redis")]
+  R -.->|"optional, off in production"| M["ML service<br/>FastAPI + BioCLIP (ml/)"]
+  M -->|"512px copy"| C
+  U["UptimeRobot"] -->|"/api/health every 5 min"| V
+  G["GitHub Actions"] -->|"nightly pg_dump"| N
+</pre>
+      <p class="caption">
+        Solid lines run in production today. The dotted ML link works locally and in Docker, and is
+        switched off on the live site.
+      </p>
+      <div class="tbl">
+        <table>
+          <thead>
+            <tr>
+              <th>Folder</th>
+              <th>What it is</th>
+              <th>Runs on</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>client/</code></td>
+              <td class="wrap-ok">
+                React 19 + Vite single-page site, Tailwind 4, TanStack Query, react-leaflet. Also
+                <code>vercel.json</code> (rewrites, security headers).
+              </td>
+              <td>Vercel</td>
+            </tr>
+            <tr>
+              <td><code>api/</code></td>
+              <td class="wrap-ok">
+                Express 5 + TypeScript. Drizzle ORM on Postgres/PostGIS, BullMQ worker in the same
+                process, Zod validation, pino logs, Vitest + supertest tests, scripts.
+              </td>
+              <td>Render (Singapore)</td>
+            </tr>
+            <tr>
+              <td><code>ml/</code></td>
+              <td class="wrap-ok">
+                Python FastAPI service with BioCLIP (species) and a general CLIP model (is this
+                wildlife at all). Dockerfile with both models baked in.
+              </td>
+              <td>Local / Docker (paused in production)</td>
+            </tr>
+            <tr>
+              <td><code>docker-compose.yml</code></td>
+              <td class="wrap-ok">
+                Local Postgres 16 + PostGIS 3.4 and Redis 7, with health checks and a second
+                <code>wildlife_test</code> database for tests.
+              </td>
+              <td>Your laptop</td>
+            </tr>
+            <tr>
+              <td><code>.github/workflows</code></td>
+              <td class="wrap-ok">
+                <code>ci.yml</code> (lint, format, typecheck, API tests, ruff, pytest) and
+                <code>backup.yml</code> (nightly database dump).
+              </td>
+              <td>GitHub Actions</td>
+            </tr>
+            <tr>
+              <td><code>render.yaml</code></td>
+              <td class="wrap-ok">
+                Render Blueprint: free plan, Singapore, Node 22, build and start commands, env var
+                list.
+              </td>
+              <td>Render</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="why">
+        <b>Why one origin through Vercel rewrites</b>
+        <p>
+          The refresh-token cookie is <code>SameSite=Strict</code> and scoped to
+          <code>/api/auth</code>. If the site and the API lived on different domains, the browser
+          would treat the cookie as third-party and many browsers would drop it. Forwarding
+          <code>/api</code> through Vercel makes the API look same-origin, so the strict cookie
+          keeps working and there are no CORS preflights in normal use.
+        </p>
+      </div>
+      <div class="why">
+        <b>Why the worker runs inside the API process</b>
+        <p>
+          Render's free plan gives one web service; a separate background worker would cost money.
+          The BullMQ worker starts with the API (<code>startJobs()</code> in <code>index.ts</code>),
+          handles at most 2 jobs at a time and is tuned to stay quiet when idle.
+        </p>
+      </div>
+    </section>
+
+    <!-- 04 -->
+    <section id="timeline">
+      <header>
+        <div class="eyebrow">
+          <span class="key" style="background: var(--bird)"></span>04 · Product
+        </div>
+        <h2>Build timeline: every phase and commit</h2>
+      </header>
+      <p class="prose">
+        The roadmap had seven phases, 0 to 6. After Phase 6 came launch preparation, the deploy, and
+        a round of fixes from a review of the live site. All 52 commits are listed below in order.
+      </p>
+      <div class="timeline">
+        <div class="phase">
+          <div class="when"><b>Phase 0</b>Setup · 23 Nov</div>
+          <div class="body">
+            <p>
+              The skeleton: workspace, tooling, local services, the three apps saying hello, CI.
+            </p>
+            <ul class="commits">
+              <li><code>840910e</code>set up monorepo with pnpm workspaces, eslint and prettier</li>
+              <li><code>4944a0a</code>added docker compose for postgres with postgis and redis</li>
+              <li>
+                <code>a063588</code>added express api with health check and drizzle migration for
+                postgis
+              </li>
+              <li><code>1521ed5</code>added react client with vite and tailwind</li>
+              <li><code>f3b7b1c</code>added fastapi ml service skeleton</li>
+              <li><code>9b93d3f</code>added github actions for lint and typecheck</li>
+              <li><code>efbe212</code>keep line endings as lf</li>
+            </ul>
+          </div>
+        </div>
+        <div class="phase">
+          <div class="when"><b>Phase 1</b>Accounts · 23 Nov</div>
+          <div class="body">
+            <p>Users, sessions with rotating refresh tokens, login and signup pages.</p>
+            <ul class="commits">
+              <li><code>93c2713</code>added users and refresh tokens tables</li>
+              <li><code>b571e67</code>added signup, login, refresh and logout to the api</li>
+              <li><code>8f4d1a0</code>added auth tests and run them in ci</li>
+              <li><code>d7b3cc8</code>added login, signup and profile pages</li>
+            </ul>
+          </div>
+        </div>
+        <div class="phase">
+          <div class="when"><b>Phase 2</b>Sightings core · 24 Nov</div>
+          <div class="body">
+            <p>
+              Species and sightings tables with a PostGIS point, the species list, signed photo
+              uploads, posting, browsing and detail pages.
+            </p>
+            <ul class="commits">
+              <li>
+                <code>e184b6a</code>added species and sightings tables with a postgis location
+                column
+              </li>
+              <li><code>118d444</code>added species seed list for chandigarh</li>
+              <li>
+                <code>d747ffc</code>added sightings, species search and photo upload endpoints
+              </li>
+              <li><code>97d0137</code>added tests for sightings and updated readme</li>
+              <li><code>a9e7e12</code>added pages to post, browse and view sightings</li>
+            </ul>
+          </div>
+        </div>
+        <div class="phase">
+          <div class="when"><b>Phase 3</b>The map · 24 Nov</div>
+          <div class="body">
+            <p>
+              Location privacy for sensitive species, server-side clustering, filters, near me, demo
+              data, the map as home page.
+            </p>
+            <ul class="commits">
+              <li>
+                <code>9927e3e</code>added public location column so sensitive sightings can't be
+                found by searching
+              </li>
+              <li>
+                <code>623f4e3</code>added map clustering, area filters and near me search to the api
+              </li>
+              <li><code>2018a48</code>added demo data script for testing the map</li>
+              <li>
+                <code>ffacae8</code>made the map the home page with filters, clusters and near me
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="phase">
+          <div class="when"><b>Phase 4</b>ML suggestions · 24 Nov</div>
+          <div class="body">
+            <p>
+              BioCLIP in the Python service, a queue between the API and the model, suggestion chips
+              in the form.
+            </p>
+            <ul class="commits">
+              <li><code>6b946ad</code>added bioclip species classifier to the ml service</li>
+              <li><code>b93a2d0</code>added table for the model's species suggestions</li>
+              <li>
+                <code>3629406</code>added bullmq jobs for species suggestions and token cleanup
+              </li>
+              <li>
+                <code>9471556</code>added tests for suggestions and ran redis and pytest in ci
+              </li>
+              <li><code>52c7a54</code>show species suggestions while adding a sighting</li>
+            </ul>
+          </div>
+        </div>
+        <div class="phase">
+          <div class="when"><b>Phase 5</b>Community · 24 Nov</div>
+          <div class="body">
+            <p>
+              Identifications with the Verified rule, comments, life list, badges, weekly
+              leaderboard.
+            </p>
+            <ul class="commits">
+              <li><code>ffddc59</code>added identifications and comments tables</li>
+              <li>
+                <code>64c0f2f</code>added community ids with verified rule, comments, life list,
+                badges and leaderboard
+              </li>
+              <li>
+                <code>91bfe22</code>added identifications, comments, life list and leaderboard pages
+              </li>
+              <li><code>53f752e</code>registered the community, leaderboard and stats routes</li>
+            </ul>
+          </div>
+        </div>
+        <div class="phase">
+          <div class="when"><b>Phase 6</b>Polish and launch · 24 Nov</div>
+          <div class="body">
+            <p>
+              Hardening, logging, moderation, the not-wildlife check, challenges, performance, a
+              race-condition fix, and the free-tier deploy setup (Option B).
+            </p>
+            <ul class="commits">
+              <li>
+                <code>5cdfba0</code>added rate limits on every route, body size limit and production
+                env checks
+              </li>
+              <li><code>c0ec4ac</code>fixed types in the hardening test</li>
+              <li>
+                <code>be1f150</code>added request logging with request ids, a crash screen and crash
+                reports from the website
+              </li>
+              <li>
+                <code>6d06623</code>added reports, admin review and a not-wildlife check on photos
+              </li>
+              <li><code>9432f30</code>added report buttons and the admin reports page</li>
+              <li>
+                <code>5c6c3ce</code>added campus challenges with their own leaderboard and species
+                list
+              </li>
+              <li>
+                <code>69ea2f4</code>added the challenge page and a banner on the map while one is
+                live
+              </li>
+              <li>
+                <code>1704057</code>split the map pages out of the main bundle and grouped pins on
+                the same spot
+              </li>
+              <li>
+                <code>520f773</code>fixed suggestions returning a 500 when a poll lands just as the
+                job finishes
+              </li>
+              <li>
+                <code>1d0c064</code>added deploy setup for vercel, render, neon, upstash and hugging
+                face, plus nightly backups
+              </li>
+              <li><code>f0ae713</code>quieted the per-download logs in the ml service</li>
+            </ul>
+          </div>
+        </div>
+        <div class="phase">
+          <div class="when"><b>Launch prep</b>24 Nov</div>
+          <div class="body">
+            <p>
+              Requested after the first look at the running site: fewer demo entries, India-wide, a
+              side panel on pin click, and things that help sharing on X.
+            </p>
+            <ul class="commits">
+              <li>
+                <code>99349fa</code>added an india-wide species list of 349 species with short
+                descriptions
+              </li>
+              <li>
+                <code>cf0a726</code>cut the demo data down to 150 sightings around real nature spots
+              </li>
+              <li><code>9a03f4c</code>added share links with previews for x and whatsapp</li>
+              <li>
+                <code>3d49f43</code>added a side panel that opens when you click a pin on the map
+              </li>
+              <li>
+                <code>a245cb0</code>made the map start on all of india or on the visitor's location
+              </li>
+              <li><code>3399627</code>added an about page, link previews and a favicon</li>
+            </ul>
+          </div>
+        </div>
+        <div class="phase">
+          <div class="when"><b>Deploy</b>24 Nov</div>
+          <div class="body">
+            <p>GitHub, Neon, Upstash, Render, Vercel. Hugging Face skipped (paywall).</p>
+            <ul class="commits">
+              <li><code>da7d7b7</code>fixed the demo data count in the readme</li>
+              <li>
+                <code>095fdf4</code>pointed the vercel rewrites at the render api and noted the site
+                runs without the ml service for now
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="phase">
+          <div class="when"><b>Review fixes</b>25 Nov</div>
+          <div class="body">
+            <p>From a headless-browser review of the live site at desktop and phone sizes.</p>
+            <ul class="commits">
+              <li><code>4299813</code>switched to esri map tiles so place names show in english</li>
+              <li>
+                <code>b4da062</code>zoomed in on shared sightings and moved the welcome card out of
+                the way
+              </li>
+              <li><code>6ee8d37</code>added the leaderboard to the phone header</li>
+              <li><code>7ac85d4</code>gave every page its own tab title</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 -->
+    <section id="stack">
+      <header>
+        <div class="eyebrow">
+          <span class="key" style="background: var(--other)"></span>05 · Operations
+        </div>
+        <h2>Every tool we used, and why</h2>
+      </header>
+      <h3>Workspace and tooling</h3>
+      <div class="tbl">
+        <table>
+          <thead>
+            <tr>
+              <th>Tool</th>
+              <th>Version</th>
+              <th>Why</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>pnpm workspaces</td>
+              <td class="mono">12.8</td>
+              <td class="wrap-ok">
+                One repo, one lockfile, shared lint and format config for <code>client</code> and
+                <code>api</code>. Fast installs, strict about undeclared dependencies.
+              </td>
+            </tr>
+            <tr>
+              <td>Node.js</td>
+              <td class="mono">22+</td>
+              <td class="wrap-ok">
+                LTS. Built-in <code>process.loadEnvFile</code> replaces the dotenv package.
+              </td>
+            </tr>
+            <tr>
+              <td>TypeScript</td>
+              <td class="mono">7.0</td>
+              <td class="wrap-ok">
+                Both client and API, strict mode. Types are shared by shape (the client has its own
+                <code>types.ts</code>).
+              </td>
+            </tr>
+            <tr>
+              <td>ESLint + typescript-eslint</td>
+              <td class="mono">10 / 8.73</td>
+              <td class="wrap-ok">
+                Flat config with React Hooks and React Refresh plugins. The hooks rules shaped some
+                code (see the FocusOn component).
+              </td>
+            </tr>
+            <tr>
+              <td>Prettier</td>
+              <td class="mono">3.10</td>
+              <td class="wrap-ok">One format, checked in CI with <code>format:check</code>.</td>
+            </tr>
+            <tr>
+              <td>.gitattributes (LF)</td>
+              <td>-</td>
+              <td class="wrap-ok">
+                Windows dev machine, Linux CI and servers. Forcing LF stops whole-file diffs and
+                Prettier failures.
+              </td>
+            </tr>
+            <tr>
+              <td>Docker Compose</td>
+              <td>-</td>
+              <td class="wrap-ok">
+                Same Postgres+PostGIS and Redis for everyone locally, plus a separate test database
+                created by an init script.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>API (api/)</h3>
+      <div class="tbl">
+        <table>
+          <thead>
+            <tr>
+              <th>Package</th>
+              <th>Version</th>
+              <th>Why</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Express</td>
+              <td class="mono">5.3</td>
+              <td class="wrap-ok">
+                Familiar, small, huge ecosystem. Version 5 passes errors from async handlers to the
+                error middleware on its own, so no try/catch wrappers in every route.
+              </td>
+            </tr>
+            <tr>
+              <td>Drizzle ORM + drizzle-kit</td>
+              <td class="mono">0.45 / 0.31</td>
+              <td class="wrap-ok">
+                SQL-like TypeScript queries with inferred types and plain SQL migrations. Easy to
+                drop to raw <code>sql`...`</code> for PostGIS functions, which a heavier ORM would
+                hide.
+              </td>
+            </tr>
+            <tr>
+              <td>pg (node-postgres)</td>
+              <td class="mono">8.23</td>
+              <td class="wrap-ok">
+                The driver under Drizzle. Works with Neon's pooled connection string.
+              </td>
+            </tr>
+            <tr>
+              <td>PostgreSQL + PostGIS</td>
+              <td class="mono">16 / 3.4 local, 17 / 3.6 Neon</td>
+              <td class="wrap-ok">
+                Real geography types, GiST spatial indexes, <code>ST_DWithin</code>,
+                <code>ST_SnapToGrid</code>, nearest-neighbour <code>&lt;-&gt;</code>. Clustering and
+                distance search happen in the database, so no extra map server is needed.
+              </td>
+            </tr>
+            <tr>
+              <td>Zod</td>
+              <td class="mono">4.6</td>
+              <td class="wrap-ok">
+                Validates every body, query string and the environment itself, and gives per-field
+                error messages the forms can show.
+              </td>
+            </tr>
+            <tr>
+              <td>jose</td>
+              <td class="mono">6.2</td>
+              <td class="wrap-ok">
+                Signs and verifies the short-lived access token (HS256). Modern, dependency-free,
+                standards-based.
+              </td>
+            </tr>
+            <tr>
+              <td>bcryptjs</td>
+              <td class="mono">3.0</td>
+              <td class="wrap-ok">
+                Password hashing (12 rounds, 4 in tests). Pure JavaScript, so no native build step
+                on Windows or Render.
+              </td>
+            </tr>
+            <tr>
+              <td>cookie-parser</td>
+              <td class="mono">1.4</td>
+              <td class="wrap-ok">Reads the httpOnly refresh-token cookie.</td>
+            </tr>
+            <tr>
+              <td>helmet</td>
+              <td class="mono">8.3</td>
+              <td class="wrap-ok">Sensible security headers on every API response.</td>
+            </tr>
+            <tr>
+              <td>cors</td>
+              <td class="mono">2.8</td>
+              <td class="wrap-ok">
+                Allows exactly one origin, <code>CLIENT_URL</code>, with credentials.
+              </td>
+            </tr>
+            <tr>
+              <td>express-rate-limit</td>
+              <td class="mono">8.7</td>
+              <td class="wrap-ok">
+                A loose global limit plus tighter per-action limits, counted per user when logged
+                in.
+              </td>
+            </tr>
+            <tr>
+              <td>BullMQ + ioredis</td>
+              <td class="mono">6.7 / 6.0</td>
+              <td class="wrap-ok">
+                Job queue for ML suggestions: retries with backoff, de-duplication by job id,
+                results kept for an hour. Redis is the only extra moving part.
+              </td>
+            </tr>
+            <tr>
+              <td>Cloudinary SDK</td>
+              <td class="mono">2.11</td>
+              <td class="wrap-ok">
+                Signs browser uploads, builds transformed delivery URLs (resize, crop, format) and
+                deletes photos.
+              </td>
+            </tr>
+            <tr>
+              <td>pino + pino-http</td>
+              <td class="mono">10.4 / 11.0</td>
+              <td class="wrap-ok">
+                Fast JSON logs with a request id on every line. pino-pretty only in development.
+              </td>
+            </tr>
+            <tr>
+              <td>tsx</td>
+              <td class="mono">4.23</td>
+              <td class="wrap-ok">
+                Runs TypeScript directly for <code>dev</code> (watch mode) and the scripts (seed,
+                make-admin, challenge).
+              </td>
+            </tr>
+            <tr>
+              <td>Vitest + supertest</td>
+              <td class="mono">5.1 / 7.3</td>
+              <td class="wrap-ok">
+                Fast test runner, and real HTTP requests against the Express app with a real test
+                database.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Website (client/)</h3>
+      <div class="tbl">
+        <table>
+          <thead>
+            <tr>
+              <th>Package</th>
+              <th>Version</th>
+              <th>Why</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>React</td>
+              <td class="mono">19.3</td>
+              <td class="wrap-ok">Component model, the team's familiar choice, huge ecosystem.</td>
+            </tr>
+            <tr>
+              <td>Vite</td>
+              <td class="mono">8.3</td>
+              <td class="wrap-ok">
+                Instant dev server, a proxy for <code>/api</code> and <code>/s</code> so local dev
+                also looks same-origin, fast builds, easy code splitting.
+              </td>
+            </tr>
+            <tr>
+              <td>Tailwind CSS</td>
+              <td class="mono">4.3</td>
+              <td class="wrap-ok">
+                Utility classes with a small set of design tokens in <code>index.css</code> (accent,
+                line, muted, surface) that also drive dark mode.
+              </td>
+            </tr>
+            <tr>
+              <td>React Router</td>
+              <td class="mono">8.5</td>
+              <td class="wrap-ok">
+                Routes, nested layout, route guards (<code>GuestOnly</code>,
+                <code>RequireAuth</code>), and URL search params as state for map position and
+                filters.
+              </td>
+            </tr>
+            <tr>
+              <td>TanStack Query</td>
+              <td class="mono">5.108</td>
+              <td class="wrap-ok">
+                Server state: caching (30 s stale time), infinite lists, polling for suggestions,
+                and invalidation after votes and comments. No Redux needed.
+              </td>
+            </tr>
+            <tr>
+              <td>Leaflet + react-leaflet</td>
+              <td class="mono">1.9 / 5.0</td>
+              <td class="wrap-ok">
+                Free, open-source, no API key, light, works with any raster tile host. Mapbox and
+                Google Maps need keys and billing.
+              </td>
+            </tr>
+            <tr>
+              <td>exifr</td>
+              <td class="mono">7.1</td>
+              <td class="wrap-ok">
+                Reads GPS and capture time from the photo in the browser to pre-fill location and
+                date.
+              </td>
+            </tr>
+            <tr>
+              <td>Inter (Fontsource)</td>
+              <td class="mono">5.3</td>
+              <td class="wrap-ok">
+                Self-hosted variable font, so no Google Fonts request and the CSP can stay strict
+                (<code>font-src 'self'</code>).
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>ML service (ml/)</h3>
+      <div class="tbl">
+        <table>
+          <thead>
+            <tr>
+              <th>Package</th>
+              <th>Version</th>
+              <th>Why</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>FastAPI + uvicorn</td>
+              <td class="mono">0.165 / 0.54</td>
+              <td class="wrap-ok">
+                Small, typed (Pydantic) HTTP API around the model. A plain <code>def</code> endpoint
+                runs the CPU-heavy model in a worker thread.
+              </td>
+            </tr>
+            <tr>
+              <td>PyTorch (CPU wheels)</td>
+              <td class="mono">2.15</td>
+              <td class="wrap-ok">
+                Installed from the CPU-only index. The default Linux build bundles CUDA and is
+                several GB bigger.
+              </td>
+            </tr>
+            <tr>
+              <td>open_clip_torch</td>
+              <td class="mono">4.2</td>
+              <td class="wrap-ok">
+                Loads BioCLIP from the Hugging Face hub and the general CLIP ViT-B-32 model.
+              </td>
+            </tr>
+            <tr>
+              <td>BioCLIP (imageomics)</td>
+              <td>-</td>
+              <td class="wrap-ok">
+                A CLIP model trained on the Tree of Life. Zero-shot: give it any species list and it
+                ranks them, so adding species needs no retraining.
+              </td>
+            </tr>
+            <tr>
+              <td>Pillow, httpx</td>
+              <td class="mono">13.0 / 0.28</td>
+              <td class="wrap-ok">Decode images; stream-download photos with a size cap.</td>
+            </tr>
+            <tr>
+              <td>ruff, pytest</td>
+              <td>-</td>
+              <td class="wrap-ok">
+                Lint, format and tests in CI. Tests use a fake model so CI doesn't download 1.2 GB.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Hosted services</h3>
+      <div class="tbl">
+        <table>
+          <thead>
+            <tr>
+              <th>Service</th>
+              <th>Role</th>
+              <th>Free plan notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Vercel (Hobby)</td>
+              <td>Website + proxy</td>
+              <td class="wrap-ok">
+                Static build of <code>client/</code>, rewrites to Render, security headers, CDN.
+              </td>
+            </tr>
+            <tr>
+              <td>Render (free web service)</td>
+              <td>API + worker</td>
+              <td class="wrap-ok">
+                Sleeps after 15 min idle; waking takes about a minute. 750 free hours a month.
+                Address: <code>wildlife-api-2bjq.onrender.com</code>.
+              </td>
+            </tr>
+            <tr>
+              <td>Neon (free)</td>
+              <td>Postgres + PostGIS</td>
+              <td class="wrap-ok">
+                Serverless Postgres in Singapore. Pooled URL for the API, direct URL for migrations
+                and backups.
+              </td>
+            </tr>
+            <tr>
+              <td>Upstash Redis (free)</td>
+              <td>Queue store</td>
+              <td class="wrap-ok">
+                500K commands a month, which is why the worker polls slowly when idle.
+              </td>
+            </tr>
+            <tr>
+              <td>Cloudinary (free)</td>
+              <td>Photos</td>
+              <td class="wrap-ok">
+                25 credits a month. Direct browser uploads, on-the-fly resizing, EXIF stripped on
+                delivery.
+              </td>
+            </tr>
+            <tr>
+              <td>Esri World Street Map</td>
+              <td>Map tiles</td>
+              <td class="wrap-ok">
+                English place names across India and neighbours, no key. Replaced OpenStreetMap's
+                own tiles.
+              </td>
+            </tr>
+            <tr>
+              <td>UptimeRobot (free)</td>
+              <td>Keep-awake</td>
+              <td class="wrap-ok">
+                Pings <code>/api/health</code> every 5 minutes so Render doesn't sleep.
+              </td>
+            </tr>
+            <tr>
+              <td>GitHub (private repo)</td>
+              <td>Code, CI, backups</td>
+              <td class="wrap-ok">
+                Actions run CI on every push and a nightly <code>pg_dump</code> kept 7 days.
+              </td>
+            </tr>
+            <tr>
+              <td>Hugging Face Spaces</td>
+              <td>ML host (planned)</td>
+              <td class="wrap-ok">
+                Docker Spaces now need a PRO plan on new accounts, so ML is off in production for
+                now.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 06 -->
+    <section id="data">
+      <header>
+        <div class="eyebrow">
+          <span class="key" style="background: var(--reptile)"></span>06 · Data
+        </div>
+        <h2>Database: tables, indexes, migrations</h2>
+      </header>
+      <pre class="mermaid">
+erDiagram
+  USERS ||--o{ REFRESH_TOKENS : "has sessions"
+  USERS ||--o{ SIGHTINGS : posts
+  SPECIES |o--o{ SIGHTINGS : "current species"
+  SIGHTINGS ||--o{ IDENTIFICATIONS : receives
+  USERS ||--o{ IDENTIFICATIONS : votes
+  SPECIES ||--o{ IDENTIFICATIONS : "voted for"
+  SIGHTINGS ||--o{ ML_SUGGESTIONS : "model top 3"
+  SPECIES ||--o{ ML_SUGGESTIONS : suggested
+  SIGHTINGS ||--o{ COMMENTS : has
+  USERS ||--o{ COMMENTS : writes
+  SIGHTINGS |o--o{ REPORTS : "reported"
+  COMMENTS |o--o{ REPORTS : "reported"
+  USERS ||--o{ REPORTS : files
+  CHALLENGES {
+    int id
+    text slug
+    geography center
+    int radius_m
+    timestamptz starts_at
+    timestamptz ends_at
+  }
+</pre>
+      <p class="caption">
+        Challenges have no foreign keys: a sighting belongs to a challenge if it falls inside the
+        circle and dates, worked out at query time.
+      </p>
+
+      <div class="sub">
+        <h3>Tables</h3>
+        <div class="tbl">
+          <table>
+            <thead>
+              <tr>
+                <th>Table</th>
+                <th>Key columns</th>
+                <th>Notes and decisions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>users</code></td>
+                <td class="wrap-ok">
+                  id uuid, username (unique), email (unique), password_hash, role (<code>user</code>
+                  | <code>admin</code>), created_at, updated_at
+                </td>
+                <td class="wrap-ok">
+                  Username and email are lowercased by Zod before saving. Role added in Phase 6 for
+                  moderation.
+                </td>
+              </tr>
+              <tr>
+                <td><code>refresh_tokens</code></td>
+                <td class="wrap-ok">
+                  id, user_id → users (cascade), token_hash (unique), expires_at, revoked_at
+                </td>
+                <td class="wrap-ok">
+                  Only a SHA-256 hash of the token is stored. One row per login session. Index on
+                  user_id.
+                </td>
+              </tr>
+              <tr>
+                <td><code>species</code></td>
+                <td class="wrap-ok">
+                  id identity, common_name, scientific_name (unique), group enum, description,
+                  is_sensitive
+                </td>
+                <td class="wrap-ok">
+                  Group enum: bird, mammal, reptile, amphibian, insect, other. Scientific name is
+                  the key the seed script and the ML labels match on. 349 rows, 51 sensitive.
+                </td>
+              </tr>
+              <tr>
+                <td><code>sightings</code></td>
+                <td class="wrap-ok">
+                  id, user_id, species_id (nullable), status (<code>needs_id</code> |
+                  <code>verified</code>), photo_public_id (unique), photo_url, photo_width/height,
+                  <b>location</b> geography, <b>public_location</b> geography, location_source
+                  (<code>exif</code> | <code>manual</code>), observed_at, note, photo_flag,
+                  hidden_at, created_at (ms precision)
+                </td>
+                <td class="wrap-ok">
+                  Two locations: the exact one (only the owner sees it) and the public one (snapped
+                  for sensitive species). Unique photo id stops the same upload being posted twice.
+                  created_at has millisecond precision so it round-trips through JavaScript dates
+                  for the list cursor.
+                </td>
+              </tr>
+              <tr>
+                <td><code>ml_suggestions</code></td>
+                <td class="wrap-ok">
+                  sighting_id, rank (PK together), species_id, confidence, model
+                </td>
+                <td class="wrap-ok">
+                  Kept apart from identifications so the model never counts as a vote. Used for the
+                  model-accuracy stat.
+                </td>
+              </tr>
+              <tr>
+                <td><code>identifications</code></td>
+                <td class="wrap-ok">id, sighting_id, user_id, species_id, created_at</td>
+                <td class="wrap-ok">
+                  Unique (sighting, user): one current vote per person. created_at resets when a
+                  vote changes; it breaks ties.
+                </td>
+              </tr>
+              <tr>
+                <td><code>comments</code></td>
+                <td class="wrap-ok">id, sighting_id, user_id, body, hidden_at, created_at</td>
+                <td class="wrap-ok">Index on (sighting_id, created_at) for the comment list.</td>
+              </tr>
+              <tr>
+                <td><code>reports</code></td>
+                <td class="wrap-ok">
+                  id, sighting_id or comment_id, reporter_id, reason enum, resolved_at
+                </td>
+                <td class="wrap-ok">
+                  CHECK that exactly one target is set. Unique per (target, reporter). Reasons:
+                  not_wildlife, inappropriate, spam, wrong_location.
+                </td>
+              </tr>
+              <tr>
+                <td><code>challenges</code></td>
+                <td class="wrap-ok">
+                  id, slug (unique), title, description, center geography, radius_m, starts_at,
+                  ends_at
+                </td>
+                <td class="wrap-ok">
+                  A circle is easy to set up from the command line and fast to check with
+                  <code>ST_DWithin</code>. Polygons were not needed.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sub">
+        <h3>Indexes that matter</h3>
+        <ul class="prose">
+          <li>
+            <b>GiST on <code>location</code> and <code>public_location</code></b
+            >: makes bounding-box (<code>&amp;&amp;</code>), radius (<code>ST_DWithin</code>) and
+            nearest-first (<code>&lt;-&gt;</code>) queries fast.
+          </li>
+          <li>
+            <b><code>(created_at DESC, id DESC)</code></b
+            >: keyset pagination for the newest-first lists.
+          </li>
+          <li>
+            <b><code>observed_at</code>, <code>user_id</code>, <code>species_id</code></b
+            >: the filters and profile pages.
+          </li>
+        </ul>
+      </div>
+
+      <div class="sub">
+        <h3>Migrations (applied in order)</h3>
+        <div class="tbl">
+          <table>
+            <thead>
+              <tr>
+                <th>File</th>
+                <th>What it does</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>0000_enable_postgis</code></td>
+                <td class="wrap-ok">
+                  <code>CREATE EXTENSION IF NOT EXISTS postgis</code>. Neon supports it, so the same
+                  migrations run locally and in production.
+                </td>
+              </tr>
+              <tr>
+                <td><code>0001_users_and_refresh_tokens</code></td>
+                <td>Accounts and sessions.</td>
+              </tr>
+              <tr>
+                <td><code>0002_species_and_sightings</code></td>
+                <td>Species, sightings, enums, GiST index.</td>
+              </tr>
+              <tr>
+                <td><code>0003_public_location_and_filter_indexes</code></td>
+                <td>The public location column (backfilled) and filter indexes.</td>
+              </tr>
+              <tr>
+                <td><code>0004_ml_suggestions</code></td>
+                <td>The model's suggestions table.</td>
+              </tr>
+              <tr>
+                <td><code>0005_identifications_and_comments</code></td>
+                <td>Votes and comments.</td>
+              </tr>
+              <tr>
+                <td><code>0006_moderation</code></td>
+                <td>User role, photo_flag, hidden_at columns, reports table.</td>
+              </tr>
+              <tr>
+                <td><code>0007_challenges</code></td>
+                <td>
+                  Challenges table. The generated SQL quoted the custom <code>geography</code> type
+                  and was edited by hand.
+                </td>
+              </tr>
+              <tr>
+                <td><code>0008_species_descriptions</code></td>
+                <td>The description column on species.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="why">
+          <b>Why a custom geography column type</b>
+          <p>
+            Drizzle has no built-in PostGIS geography type, so
+            <code>api/src/db/geography.ts</code> defines <code>geographyPoint</code>: a
+            <code>geography(Point, 4326)</code> column that writes <code>{lat, lng}</code> with
+            <code>ST_SetSRID(ST_MakePoint(lng, lat), 4326)</code> (longitude first, as PostGIS
+            wants) and reads the hex EWKB Postgres sends back by decoding the bytes directly. The
+            rest of the code just sees <code>{ lat, lng }</code>, and distances on geography come
+            out in metres.
+          </p>
+        </div>
+        <div class="why">
+          <b>Why migrations run on every start</b>
+          <p>
+            <code>pnpm start</code> on Render is
+            <code>node dist/db/migrate.js &amp;&amp; node dist/index.js</code>. It uses
+            drizzle-orm's migrator (no drizzle-kit, which is a dev tool), so a push with a new
+            migration updates the database before the new code serves requests.
+          </p>
+        </div>
+      </div>
+
+      <div class="sub">
+        <h3>Seed data</h3>
+        <ul class="prose">
+          <li>
+            <b>Species</b> (<code>pnpm db:seed</code>): 349 species in four files under
+            <code>api/src/db/seed/species/</code>: 209 birds, 47 mammals, 28 reptiles, 10
+            amphibians, 50 insects and 5 other. Each has a 2–3 sentence description written for the
+            side panel. 51 are sensitive (owls, vultures, big cats, pangolins, tortoises, monitors,
+            sand boas and others). The seed upserts on scientific name, so running it again updates
+            names and descriptions without touching sightings.
+          </li>
+          <li>
+            <b>Demo sightings</b> (<code>pnpm db:seed:demo</code>, <code>--count N</code>,
+            <code>--clear</code>): a <code>demo_naturalist</code> user and 150 sightings around
+            weighted real hotspots (Sukhna Lake, Leisure Valley, Panjab University and the Botanical
+            Garden in Chandigarh; Okhla and Sanjay Van in Delhi; Keoladeo in Bharatpur; Sanjay
+            Gandhi NP in Mumbai; Lalbagh and Hebbal in Bengaluru). 88% use everyday species, 12% are
+            "unknown". Demo photos borrow a real upload's URL and carry a <code>demo/</code> prefix
+            so they are never deleted from Cloudinary. Not used in production.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 07 -->
+    <section id="api">
+      <header>
+        <div class="eyebrow">
+          <span class="key" style="background: var(--mammal)"></span>07 · Backend
+        </div>
+        <h2>API endpoints</h2>
+      </header>
+      <p class="prose">
+        All JSON under <code>/api</code>, plus the HTML share route <code>/s/:id</code>.
+        <span class="pill auth">login</span> means a Bearer access token is required. Routes marked
+        "optional login" work for everyone but show more to the owner (exact locations). Errors
+        always look like <code>{ error: { code, message, fields?, requestId? } }</code>.
+      </p>
+      <div class="tbl">
+        <table>
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Path</th>
+              <th>Access</th>
+              <th>Rate limit</th>
+              <th>What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="pill get">GET</span></td>
+              <td><code>/api/health</code></td>
+              <td>public</td>
+              <td>global</td>
+              <td class="wrap-ok">
+                Checks the database (returns the PostGIS version) and Redis. UptimeRobot hits this.
+              </td>
+            </tr>
+            <tr>
+              <td><span class="pill post">POST</span></td>
+              <td><code>/api/client-errors</code></td>
+              <td>public</td>
+              <td>10 / 10 min</td>
+              <td class="wrap-ok">
+                The website reports its own crashes here so they land in the API log.
+              </td>
+            </tr>
+            <tr>
+              <td><span class="pill post">POST</span></td>
+              <td><code>/api/auth/register</code></td>
+              <td>public</td>
+              <td>5 / hour</td>
+              <td class="wrap-ok">
+                Creates an account, sets the refresh cookie, returns user + access token. 409 with
+                field errors if email or username is taken.
+              </td>
+            </tr>
+            <tr>
+              <td><span class="pill post">POST</span></td>
+              <td><code>/api/auth/login</code></td>
+              <td>public</td>
+              <td>10 / 15 min</td>
+              <td class="wrap-ok">
+                Same response as register. One message for wrong email or wrong password.
+              </td>
+            </tr>
+            <tr>
+              <td><span class="pill post">POST</span></td>
+              <td><code>/api/auth/refresh</code></td>
+              <td>cookie</td>
+              <td>global</td>
+              <td class="wrap-ok">
+                Swaps the refresh cookie for a new pair (rotation). Called on page load and after a
+                401.
+              </td>
+            </tr>
+            <tr>
+              <td><span class="pill post">POST</span></td>
+              <td><code>/api/auth/logout</code></td>
+              <td>cookie</td>
+              <td>global</td>
+              <td class="wrap-ok">Deletes the session row and clears the cookie. 204.</td>
+            </tr>
+            <tr>
+              <td><span class="pill get">GET</span></td>
+              <td><code>/api/users/me</code></td>
+              <td><span class="pill auth">login</span></td>
+              <td>global</td>
+              <td class="wrap-ok">Your profile, stats and badges.</td>
+            </tr>
+            <tr>
+              <td><span class="pill get">GET</span></td>
+              <td><code>/api/users/:username</code></td>
+              <td>public</td>
+              <td>global</td>
+              <td class="wrap-ok">Public profile with stats and badges.</td>
+            </tr>
+            <tr>
+              <td><span class="pill get">GET</span></td>
+              <td><code>/api/users/:username/sightings</code></td>
+              <td>optional login</td>
+              <td>global</td>
+              <td class="wrap-ok">That person's sightings, paginated.</td>
+            </tr>
+            <tr>
+              <td><span class="pill get">GET</span></td>
+              <td><code>/api/users/:username/life-list</code></td>
+              <td>public</td>
+              <td>global</td>
+              <td class="wrap-ok">
+                Every species they've logged, first-seen date, count, whether any is verified.
+              </td>
+            </tr>
+            <tr>
+              <td><span class="pill get">GET</span></td>
+              <td><code>/api/species?q=</code></td>
+              <td>public</td>
+              <td>global</td>
+              <td class="wrap-ok">
+                Search by common or scientific name (ILIKE), names starting with the term ranked
+                first, 10 results.
+              </td>
+            </tr>
+            <tr>
+              <td><span class="pill get">GET</span></td>
+              <td><code>/api/species/:id</code></td>
+              <td>public</td>
+              <td>global</td>
+              <td class="wrap-ok">
+                One species with its description (used to label a shared species filter).
+              </td>
+            </tr>
+            <tr>
+              <td><span class="pill post">POST</span></td>
+              <td><code>/api/uploads/sign</code></td>
+              <td><span class="pill auth">login</span></td>
+              <td>30 / hour</td>
+              <td class="wrap-ok">
+                Short-lived Cloudinary signature for one direct browser upload.
+              </td>
+            </tr>
+            <tr>
+              <td><span class="pill post">POST</span></td>
+              <td><code>/api/suggestions</code></td>
+              <td><span class="pill auth">login</span></td>
+              <td>30 / hour</td>
+              <td class="wrap-ok">
+                Queues the model for an uploaded photo (needs the upload proof). Returns a job id.
+              </td>
+            </tr>
+            <tr>
+              <td><span class="pill get">GET</span></td>
+              <td><code>/api/suggestions/:jobId</code></td>
+              <td><span class="pill auth">login</span></td>
+              <td>global</td>
+              <td class="wrap-ok">
+                <code>pending</code>, <code>failed</code> or <code>done</code> with up to 3 species
+                and confidences, plus a not-wildlife note.
+              </td>
+            </tr>
+            <tr>
+              <td><span class="pill get">GET</span></td>
+              <td><code>/api/sightings</code></td>
+              <td>optional login</td>
+              <td>global</td>
+              <td class="wrap-ok">
+                Newest first, filters (group, speciesId, status, from, to), optional bbox, cursor
+                pagination (limit 1–50, default 20).
+              </td>
+            </tr>
+            <tr>
+              <td><span class="pill get">GET</span></td>
+              <td><code>/api/sightings/nearby</code></td>
+              <td>optional login</td>
+              <td>global</td>
+              <td class="wrap-ok">
+                Within <code>radiusKm</code> (0.1–50, default 5) of lat/lng, nearest first, up to
+                50, with distance in metres.
+              </td>
+            </tr>
+            <tr>
+              <td><span class="pill get">GET</span></td>
+              <td><code>/api/sightings/:id</code></td>
+              <td>optional login</td>
+              <td>global</td>
+              <td class="wrap-ok">
+                One sighting with species description and the model's top guess. Hidden ones only
+                for owner and admins.
+              </td>
+            </tr>
+            <tr>
+              <td><span class="pill post">POST</span></td>
+              <td><code>/api/sightings</code></td>
+              <td><span class="pill auth">login</span></td>
+              <td>30 / hour</td>
+              <td class="wrap-ok">
+                Posts a sighting. Verifies the Cloudinary signature, saves the poster's species as
+                their vote, copies model suggestions.
+              </td>
+            </tr>
+            <tr>
+              <td><span class="pill delete">DELETE</span></td>
+              <td><code>/api/sightings/:id</code></td>
+              <td><span class="pill auth">login</span></td>
+              <td>global</td>
+              <td class="wrap-ok">Owner only. Deletes the row and the Cloudinary photo.</td>
+            </tr>
+            <tr>
+              <td><span class="pill get">GET</span></td>
+              <td><code>/api/sightings/:id/identifications</code></td>
+              <td>public</td>
+              <td>global</td>
+              <td class="wrap-ok">All votes, oldest first, marking the poster's.</td>
+            </tr>
+            <tr>
+              <td><span class="pill put">PUT</span></td>
+              <td><code>/api/sightings/:id/identifications</code></td>
+              <td><span class="pill auth">login</span></td>
+              <td>60 / 10 min</td>
+              <td class="wrap-ok">
+                Adds or changes your vote, then recalculates species, status and public location.
+              </td>
+            </tr>
+            <tr>
+              <td><span class="pill delete">DELETE</span></td>
+              <td><code>/api/sightings/:id/identifications</code></td>
+              <td><span class="pill auth">login</span></td>
+              <td>60 / 10 min</td>
+              <td class="wrap-ok">Withdraws your vote and recalculates.</td>
+            </tr>
+            <tr>
+              <td><span class="pill get">GET</span></td>
+              <td><code>/api/sightings/:id/comments</code></td>
+              <td>optional login</td>
+              <td>global</td>
+              <td class="wrap-ok">Comments, hidden ones left out.</td>
+            </tr>
+            <tr>
+              <td><span class="pill post">POST</span></td>
+              <td><code>/api/sightings/:id/comments</code></td>
+              <td><span class="pill auth">login</span></td>
+              <td>20 / 10 min</td>
+              <td class="wrap-ok">Adds a comment.</td>
+            </tr>
+            <tr>
+              <td><span class="pill delete">DELETE</span></td>
+              <td><code>/api/sightings/:id/comments/:commentId</code></td>
+              <td><span class="pill auth">login</span></td>
+              <td>global</td>
+              <td class="wrap-ok">Delete your own comment.</td>
+            </tr>
+            <tr>
+              <td><span class="pill post">POST</span></td>
+              <td><code>/api/sightings/:id/report</code></td>
+              <td><span class="pill auth">login</span></td>
+              <td>20 / hour</td>
+              <td class="wrap-ok">
+                Report a sighting or one of its comments with a reason. Can't report your own.
+              </td>
+            </tr>
+            <tr>
+              <td><span class="pill get">GET</span></td>
+              <td><code>/api/map</code></td>
+              <td>optional login</td>
+              <td>global</td>
+              <td class="wrap-ok">
+                Clusters and single sightings for a bbox and zoom, with the same filters.
+              </td>
+            </tr>
+            <tr>
+              <td><span class="pill get">GET</span></td>
+              <td><code>/api/leaderboard</code></td>
+              <td>optional login</td>
+              <td>global</td>
+              <td class="wrap-ok">This week's top 20 plus your own row.</td>
+            </tr>
+            <tr>
+              <td><span class="pill get">GET</span></td>
+              <td><code>/api/challenges</code></td>
+              <td>public</td>
+              <td>global</td>
+              <td class="wrap-ok">All challenges with status upcoming, live or ended.</td>
+            </tr>
+            <tr>
+              <td><span class="pill get">GET</span></td>
+              <td><code>/api/challenges/:slug</code></td>
+              <td>optional login</td>
+              <td>global</td>
+              <td class="wrap-ok">
+                Totals, leaderboard, species found (with first finder), recent sightings for the
+                map.
+              </td>
+            </tr>
+            <tr>
+              <td><span class="pill get">GET</span></td>
+              <td><code>/api/stats/model</code></td>
+              <td>public</td>
+              <td>global</td>
+              <td class="wrap-ok">
+                How often the model's top guess matched the community-verified species.
+              </td>
+            </tr>
+            <tr>
+              <td><span class="pill get">GET</span></td>
+              <td><code>/api/admin/reports</code></td>
+              <td><span class="pill admin">admin</span></td>
+              <td>global</td>
+              <td class="wrap-ok">
+                The review queue: reported or flagged sightings and comments with reason counts.
+              </td>
+            </tr>
+            <tr>
+              <td><span class="pill post">POST</span></td>
+              <td><code>/api/admin/sightings/:id/restore</code></td>
+              <td><span class="pill admin">admin</span></td>
+              <td>global</td>
+              <td class="wrap-ok">Unhide, resolve open reports, clear the photo flag.</td>
+            </tr>
+            <tr>
+              <td><span class="pill delete">DELETE</span></td>
+              <td><code>/api/admin/sightings/:id</code></td>
+              <td><span class="pill admin">admin</span></td>
+              <td>global</td>
+              <td class="wrap-ok">Delete for good, photo included.</td>
+            </tr>
+            <tr>
+              <td><span class="pill post">POST</span></td>
+              <td><code>/api/admin/comments/:id/restore</code></td>
+              <td><span class="pill admin">admin</span></td>
+              <td>global</td>
+              <td class="wrap-ok">Unhide a comment and resolve its reports.</td>
+            </tr>
+            <tr>
+              <td><span class="pill delete">DELETE</span></td>
+              <td><code>/api/admin/comments/:id</code></td>
+              <td><span class="pill admin">admin</span></td>
+              <td>global</td>
+              <td class="wrap-ok">Delete a comment.</td>
+            </tr>
+            <tr>
+              <td><span class="pill get">GET</span></td>
+              <td><code>/s/:id</code></td>
+              <td>public</td>
+              <td>global</td>
+              <td class="wrap-ok">
+                HTML with Open Graph and Twitter preview tags, then an instant redirect to the
+                sighting page.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sub">
+        <h3>Middleware order in <code>app.ts</code></h3>
+        <pre class="code">
+httpLogger → helmet → cors(CLIENT_URL) → json(20kb) → cookieParser → /api apiLimiter
+→ health, client-errors, auth, users, species, uploads
+→ sightings, community, reports (all under /api/sightings)
+→ /api/admin (requireAuth + requireAdmin), map, suggestions, leaderboard, challenges, stats
+→ /s (apiLimiter + share)
+→ /api notFound → errorHandler</pre>
+        <p class="prose">
+          The order matters: the logger runs first so even rejected requests are logged with an id,
+          and the error handler runs last so every thrown <code>AppError</code> becomes a clean JSON
+          response.
+        </p>
+      </div>
+    </section>
+
+    <!-- 08 -->
+    <section id="auth">
+      <header>
+        <div class="eyebrow">
+          <span class="key" style="background: var(--mammal)"></span>08 · Backend
+        </div>
+        <h2>Accounts and sessions</h2>
+      </header>
+      <div class="prose">
+        <p>
+          Two tokens. The <b>access token</b> is a JWT (HS256, signed with jose) that lives 15
+          minutes and is kept only in a JavaScript variable in the browser. The
+          <b>refresh token</b> is 32 random bytes, stored in an httpOnly cookie for 30 days; the
+          database only holds its SHA-256 hash.
+        </p>
+      </div>
+      <pre class="mermaid">
+sequenceDiagram
+  participant B as Browser
+  participant A as API
+  participant D as Database
+  B->>A: POST /api/auth/login (email, password)
+  A->>D: find user, bcrypt compare
+  A->>D: insert refresh_tokens row (hash only)
+  A-->>B: access token (JSON) + refresh cookie (httpOnly)
+  Note over B: access token kept in memory only
+  B->>A: GET /api/... with Bearer token
+  A-->>B: 401 after 15 minutes
+  B->>A: POST /api/auth/refresh (cookie)
+  A->>D: mark old token revoked, insert new one
+  A-->>B: new access token + new cookie
+  B->>A: retry the original request
+</pre>
+      <div class="grid2">
+        <div class="card">
+          <h4>Rotation and theft detection</h4>
+          <p>
+            Every refresh token works once. If a token that was already used shows up again, it was
+            probably copied, so every session for that user is revoked. Two refreshes racing each
+            other are caught the same way: only one
+            <code>UPDATE ... WHERE revoked_at IS NULL</code> can win.
+          </p>
+        </div>
+        <div class="card">
+          <h4>Logout deletes, not revokes</h4>
+          <p>
+            Logout deletes the row, so an old cookie after logout is simply unknown and isn't
+            mistaken for theft (which would log you out on every device).
+          </p>
+        </div>
+        <div class="card">
+          <h4>No email enumeration</h4>
+          <p>
+            Wrong email and wrong password give the same message. When the email doesn't exist, the
+            password is still compared against a dummy hash, so both cases take the same time.
+          </p>
+        </div>
+        <div class="card">
+          <h4>Browser side</h4>
+          <p>
+            On page load <code>AuthProvider</code> calls refresh to restore the session.
+            <code>apiFetch</code> retries once after a 401 with a fresh token; several 401s at once
+            share one refresh call. The query cache is cleared when the user changes, because cached
+            data includes "is this mine".
+          </p>
+        </div>
+      </div>
+      <div class="why">
+        <b>Why not keep the token in localStorage</b>
+        <p>
+          Anything in localStorage can be read by any script on the page, so one XSS bug would leak
+          long-lived sessions. An httpOnly cookie can't be read by JavaScript, and the cookie is
+          <code>SameSite=Strict</code>, <code>Secure</code> in production and limited to
+          <code>/api/auth</code>, so it is only sent to the refresh and logout routes. The access
+          token in memory is short-lived.
+        </p>
+      </div>
+      <div class="note">
+        <b>Validation rules</b>
+        <p>
+          Username: 3–20 lowercase letters, numbers, underscores. Email: trimmed and lowercased.
+          Password: 8–72 characters (bcrypt ignores bytes past 72). Expired refresh tokens are
+          deleted by a daily cleanup timer.
+        </p>
+      </div>
+    </section>
+
+    <!-- 09 -->
+    <section id="photos">
+      <header>
+        <div class="eyebrow">
+          <span class="key" style="background: var(--mammal)"></span>09 · Backend
+        </div>
+        <h2>Photos and posting a sighting</h2>
+      </header>
+      <pre class="mermaid">
+sequenceDiagram
+  participant B as Browser
+  participant A as API
+  participant C as Cloudinary
+  B->>B: read EXIF (GPS, time) with exifr
+  B->>B: resize to 2048px, re-encode JPEG 0.85 (drops EXIF)
+  B->>A: POST /api/uploads/sign
+  A-->>B: signature, timestamp, folder, allowed formats
+  B->>C: upload with progress bar (XMLHttpRequest)
+  C-->>B: public_id, version, signature
+  B->>A: POST /api/sightings (photo proof, species, location, date, note)
+  A->>A: check proof with our secret and folder prefix
+  A->>A: transaction: insert sighting + poster's vote
+  A->>A: copy finished model suggestions, if any
+  A-->>B: the new sighting
+</pre>
+      <ol class="prose">
+        <li>
+          <b>Pick a photo.</b> Up to 15 MB. <code>exifr</code> reads GPS and capture time to
+          pre-fill location ("from photo") and date. GPS of exactly 0,0 and future dates are
+          ignored.
+        </li>
+        <li>
+          <b>Shrink it in the browser.</b> Drawn to a canvas at most 2048 px, saved as JPEG. This
+          cuts upload size on mobile data and removes all EXIF, GPS included, before the file leaves
+          the phone. If the browser can't decode the format (HEIC in Chrome), the original is
+          uploaded instead, up to 10 MB (Cloudinary's free limit).
+        </li>
+        <li>
+          <b>Get a signature.</b> The API signs <code>timestamp</code>,
+          <code>folder=wildlife/sightings</code> and <code>allowed_formats=jpg,png,webp,heic</code>.
+          The secret never reaches the browser.
+        </li>
+        <li>
+          <b>Upload straight to Cloudinary</b> with a progress bar (XHR, since fetch can't report
+          upload progress).
+        </li>
+        <li>
+          <b>Post.</b> Cloudinary's response includes a signature over
+          <code>(public_id, version)</code> made with our secret. The API recomputes it with a
+          timing-safe comparison and checks the folder prefix, which proves the photo really was
+          uploaded to our account and not pasted from elsewhere.
+        </li>
+        <li>
+          <b>Save.</b> In one transaction: the sighting row, plus the poster's species as their
+          first identification. The public location is computed from the species' sensitivity. Then
+          any finished model suggestions are copied in; if that fails, posting still succeeds.
+        </li>
+      </ol>
+      <div class="sub">
+        <h3>Image URLs Cloudinary builds for us</h3>
+        <div class="tbl">
+          <table>
+            <thead>
+              <tr>
+                <th>Use</th>
+                <th>Transformation</th>
+                <th>Why</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Full photo</td>
+                <td class="mono">2048 limit, q_auto, f_auto</td>
+                <td class="wrap-ok">
+                  Always delivered through a transformation, which also strips any metadata left in
+                  the file.
+                </td>
+              </tr>
+              <tr>
+                <td>Thumbnail</td>
+                <td class="mono">600×450 fill, g_auto</td>
+                <td class="wrap-ok">
+                  Grid cards and list rows. Smart crop keeps the animal in frame.
+                </td>
+              </tr>
+              <tr>
+                <td>Model input</td>
+                <td class="mono">512 limit, jpg</td>
+                <td class="wrap-ok">
+                  BioCLIP resizes to 224 px anyway; a small JPEG downloads fast.
+                </td>
+              </tr>
+              <tr>
+                <td>Share image</td>
+                <td class="mono">1200×630 fill, jpg</td>
+                <td class="wrap-ok">
+                  The size X, WhatsApp and Facebook expect for large preview cards.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="why">
+        <b>Why direct-to-Cloudinary uploads</b>
+        <p>
+          Photos never pass through Render, whose free instance has little memory and bandwidth.
+          Uploads don't block the API, and Cloudinary does resizing and format conversion for free.
+        </p>
+      </div>
+      <div class="note">
+        <b>Validation on the sighting</b>
+        <p>
+          Note up to 500 characters (blank becomes null). Date not more than 5 minutes in the future
+          (phones with fast clocks) and not before 1990. Photo width and height up to 20,000 px.
+          Unknown species id gives a field error. The same photo can't be posted twice (unique
+          public id, 409).
+        </p>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section id="privacy">
+      <header>
+        <div class="eyebrow">
+          <span class="key" style="background: var(--reptile)"></span>10 · Data
+        </div>
+        <h2>Location privacy for sensitive species</h2>
+      </header>
+      <div class="prose">
+        <p>
+          Owls, vultures, big cats, pangolins, tortoises, monitors, sand boas and other poached or
+          easily disturbed species (51 in total) never show their exact spot to anyone except the
+          person who posted them.
+        </p>
+        <p>
+          Each sighting stores two points. <code>location</code> is exact.
+          <code>public_location</code> is the same point for ordinary species, but for sensitive
+          ones it is snapped to a grid of 0.03° (about 3 km). The same spot always lands in the same
+          cell, so posting several times doesn't average out to the real point.
+        </p>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h4>Everything public reads the public point</h4>
+          <p>
+            Map clusters, bounding-box lists, near-me distances and their ordering all use
+            <code>public_location</code>. You can't narrow down the real spot by moving a near-me
+            circle around, because the distances themselves are rounded.
+          </p>
+        </div>
+        <div class="card">
+          <h4>Owner sees the truth</h4>
+          <p>
+            <code>toSightingDto</code> returns the exact point only when the viewer is the owner.
+            Everyone else gets <code>approximate: true</code>, shown as a dashed pin on the map and
+            a shaded ~2 km circle on the sighting page.
+          </p>
+        </div>
+        <div class="card">
+          <h4>Votes can change it</h4>
+          <p>
+            If the community re-identifies a sighting as a sensitive species (or the reverse), the
+            public location is recalculated in the same transaction as the vote.
+          </p>
+        </div>
+        <div class="card">
+          <h4>Challenges count it, but don't show it</h4>
+          <p>
+            Challenge scoring uses the exact location so a sensitive find inside the area still
+            counts, but only totals and names leave that query; the challenge map still draws
+            approximate pins.
+          </p>
+        </div>
+      </div>
+      <div class="note">
+        <b>Photos too</b>
+        <p>
+          EXIF GPS is removed twice: by the browser's re-encode before upload, and by Cloudinary's
+          delivery transformation. Share previews never include coordinates (a test checks this).
+        </p>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section id="map">
+      <header>
+        <div class="eyebrow">
+          <span class="key" style="background: var(--amphibian)"></span>11 · Frontend
+        </div>
+        <h2>The map</h2>
+      </header>
+      <div class="grid2">
+        <div class="card">
+          <h4>Server-side clustering</h4>
+          <p>
+            For a bbox and zoom, Postgres groups points with <code>ST_SnapToGrid</code> into cells
+            about 64 px wide on screen (cell size = 360 / 2<sup>zoom</sup> / 4 degrees). A cell with
+            several sightings becomes a numbered bubble with its centroid and bounds; a cell with
+            one becomes that sighting. From zoom 17, points come back one by one (up to 500).
+            Clicking a bubble zooms to its bounds.
+          </p>
+        </div>
+        <div class="card">
+          <h4>Stacked pins</h4>
+          <p>
+            Several sightings at exactly the same point (or sensitive ones in the same grid cell)
+            are grouped in the browser into one numbered marker that opens a small list.
+          </p>
+        </div>
+        <div class="card">
+          <h4>Pins and colours</h4>
+          <p>
+            Circle markers coloured by group (bird, mammal, reptile, amphibian, insect, other, needs
+            ID). Approximate ones are dashed and bigger. The selected pin gets a thick outline.
+          </p>
+        </div>
+        <div class="card">
+          <h4>Filters in the URL</h4>
+          <p>
+            Group, species, status and date live in the query string, as do <code>lat</code>,
+            <code>lng</code>, <code>z</code> and the open sighting <code>s</code>. Any view can be
+            shared or bookmarked; moving the map replaces history so Back still works.
+          </p>
+        </div>
+        <div class="card">
+          <h4>Near me</h4>
+          <p>
+            Uses the browser's location, draws the radius circle, fits the map to it, and switches
+            the list to nearest first with distances.
+          </p>
+        </div>
+        <div class="card">
+          <h4>Start position</h4>
+          <p>
+            All of India (22.5, 79, zoom 5). On a first visit with no position in the link, the
+            browser asks for location and jumps to zoom 12 if allowed. A shared
+            <code>?s=</code> link skips this and zooms to that sighting instead (12 for approximate,
+            14 for exact).
+          </p>
+        </div>
+        <div class="card">
+          <h4>Side panel and bottom sheet</h4>
+          <p>
+            Clicking a pin sets <code>?s=&lt;id&gt;</code>. At 1024 px and wider, a 384 px panel
+            opens on the right (photo, status, group, name, scientific name, description, who and
+            when, note, approximate notice, ID and comment counts, "Open full page", Share).
+            Narrower screens get the same content in a bottom sheet. Back closes it.
+          </p>
+        </div>
+        <div class="card">
+          <h4>Requests</h4>
+          <p>
+            Viewport changes are debounced 300 ms before asking the API. The list beside the map is
+            an infinite query over the same bbox and filters.
+          </p>
+        </div>
+      </div>
+      <div class="why">
+        <b>Why Esri tiles instead of OpenStreetMap's</b>
+        <p>
+          OpenStreetMap's own tiles label every country in its local script, so the India view
+          showed Urdu, Chinese and Tibetan labels around the edges. CARTO's cleaner tiles now
+          require an API key (we downloaded a sample and got an "API key required" image). Esri's
+          World Street Map has English names throughout the region, needs no key, and only needed
+          one CSP change (<code>img-src https://server.arcgisonline.com</code>). All four maps share
+          one <code>BaseTiles</code> component.
+        </p>
+      </div>
+      <div class="why">
+        <b>Why the panel replaced popups</b>
+        <p>
+          Leaflet popups were small and covered the map. A side panel (like the Everglades reference
+          site) has room for the photo and description and keeps the map visible. The challenge map
+          still uses popups because it is small and embedded.
+        </p>
+      </div>
+    </section>
+
+    <!-- 12 -->
+    <section id="ml">
+      <header>
+        <div class="eyebrow">
+          <span class="key" style="background: var(--insect)"></span>12 · ML
+        </div>
+        <h2>ML service: species suggestions and the wildlife check</h2>
+      </header>
+      <div class="prose">
+        <p>
+          A small FastAPI app with one real endpoint, <code>POST /predict</code>. The API sends a
+          512 px image URL and the full species list (id, scientific and common name). The service
+          returns the top 3 species with confidences, and a <code>not_wildlife</code> note when the
+          photo clearly isn't an animal.
+        </p>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h4>BioCLIP, zero-shot</h4>
+          <p>
+            For each species, a prompt "a photo of {common name} ({scientific name})" is encoded
+            once and cached (keyed by a hash of the list, at most 4 lists). The photo is encoded,
+            compared with every species, softmaxed, and the top k returned. About 0.15 s per photo
+            on CPU. No training, so the 349-species list can change any time.
+          </p>
+        </div>
+        <div class="card">
+          <h4>"Is this wildlife?" check</h4>
+          <p>
+            A general CLIP model (ViT-B-32, laion2b_s34b_b79k) compares the photo with 7 wildlife
+            prompts and 10 other prompts (screenshot, text, selfie, people, food, building, car,
+            drawing, empty landscape, plant). If the other prompts add up to 90% or more, the photo
+            is flagged with the top reason. Flagged photos are still posted but appear in the admin
+            queue.
+          </p>
+        </div>
+        <div class="card">
+          <h4>Accuracy we measured</h4>
+          <p>
+            On 75 real iNaturalist photos: with the original 83 Chandigarh species, top-1 92% and
+            top-3 95%. With all 349 India species, top-1 81% and top-3 91%. More species means more
+            look-alikes. The wildlife check passed 59 of 60 real field photos (1 false flag).
+          </p>
+        </div>
+        <div class="card">
+          <h4>Safety</h4>
+          <p>
+            Only downloads <code>https://res.cloudinary.com</code> images (configurable), no
+            redirects, 10 s timeout, 15 MB cap, so it can't be used to reach other servers (SSRF).
+            When <code>ML_API_KEY</code> is set, <code>/predict</code> requires
+            <code>Authorization: Bearer</code>, compared with <code>hmac.compare_digest</code>.
+          </p>
+        </div>
+        <div class="card">
+          <h4>Logging</h4>
+          <p>
+            One line per request with method, path, status, time and the id the API sends
+            (<code>job-&lt;id&gt;</code>), so API and ML logs line up. httpx's per-download logs are
+            muted.
+          </p>
+        </div>
+        <div class="card">
+          <h4>Docker image</h4>
+          <p>
+            <code>python:3.13-slim</code>, runs as user 1000 (Hugging Face's rule), port 7860, both
+            models (~1.2 GB) downloaded at build time so restarts are fast. Tested locally: about
+            1.5 GB RAM, 401 without the key, a cat passed, a dessert was flagged as "food".
+          </p>
+        </div>
+      </div>
+      <div class="why">
+        <b>Why the model is only a hint</b>
+        <p>
+          Suggestions are stored in their own table and never count as a vote. A wrong guess can't
+          verify a sighting, and <code>/api/stats/model</code> can honestly measure how often the
+          model agreed with people.
+        </p>
+      </div>
+      <div class="why">
+        <b>Why a second model for the wildlife check</b>
+        <p>
+          BioCLIP only knows species. Asked about a reindeer photo, it chose "people" as an option
+          over the animal; it can't reliably tell a selfie from a bird. A general CLIP model knows
+          everyday objects, so it does that job.
+        </p>
+      </div>
+      <div class="gotcha">
+        <b>Status in production</b>
+        <p>
+          Off. Hugging Face now requires a PRO plan to create Docker Spaces, and the rule was
+          "everything free". Because the API treats the model as optional, nothing breaks: the chips
+          simply don't appear and the wildlife check doesn't run. Options to bring it back: Oracle
+          Cloud's Always Free VM running the same Docker image (recommended), or a Gradio rewrite on
+          ZeroGPU.
+        </p>
+      </div>
+    </section>
+
+    <!-- 13 -->
+    <section id="jobs">
+      <header>
+        <div class="eyebrow">
+          <span class="key" style="background: var(--mammal)"></span>13 · Backend
+        </div>
+        <h2>Background jobs and the queue</h2>
+      </header>
+      <pre class="mermaid">
+sequenceDiagram
+  participant B as Browser
+  participant A as API
+  participant Q as Redis (BullMQ)
+  participant W as Worker
+  participant M as ML service
+  B->>A: POST /api/suggestions (photo proof)
+  A->>Q: add job, id = sha1(publicId)
+  A-->>B: jobId
+  W->>Q: take job (max 2 at once)
+  W->>M: POST /predict (512px URL, all species)
+  M-->>W: top 3 + not_wildlife
+  W->>Q: store result for 1 hour
+  loop every second, up to 30 s
+    B->>A: GET /api/suggestions/:jobId
+    A-->>B: pending / done / failed
+  end
+  B->>A: POST /api/sightings
+  A->>Q: read finished result, save to ml_suggestions
+</pre>
+      <ul class="prose">
+        <li>
+          <b>De-duplication:</b> the job id is a SHA-1 of the photo id, so asking twice for the same
+          photo doesn't run the model twice. A failed job is removed before retrying.
+        </li>
+        <li>
+          <b>Retries:</b> 3 attempts with exponential backoff (1 s). A 4xx from the ML service
+          (unreadable image) throws <code>UnrecoverableError</code> so it isn't retried pointlessly.
+          30 s timeout per call.
+        </li>
+        <li>
+          <b>Results expire</b> after an hour; they only need to live while the user fills in the
+          form.
+        </li>
+        <li>
+          <b>Lazy queue:</b> the Redis connection opens on first use, so code paths that never queue
+          anything never connect.
+        </li>
+        <li>
+          <b>Test isolation:</b> tests use the key prefix <code>wildlife-test</code>, so a running
+          dev worker never picks up test jobs.
+        </li>
+        <li>
+          <b>Token cleanup:</b> a plain <code>setInterval</code> deletes expired refresh tokens on
+          startup and once a day.
+        </li>
+      </ul>
+      <div class="why">
+        <b>Why the worker is tuned to be quiet</b>
+        <p>
+          Upstash's free plan allows 500K Redis commands a month. A BullMQ worker normally polls
+          every 5 seconds when idle; with <code>drainDelay: 60</code> it asks once a minute (a new
+          job still wakes it immediately), and <code>stalledInterval</code> is 5 minutes. The daily
+          cleanup was moved from a BullMQ repeatable job to <code>setInterval</code>, because a
+          waiting delayed job caps BullMQ's blocking timeout at 10 seconds, which alone would use a
+          large share of the monthly quota.
+        </p>
+      </div>
+      <div class="gotcha">
+        <b>A race we fixed (520f773)</b>
+        <p>
+          The status endpoint used to fetch the job and then its state. If the job finished in
+          between, it looked "completed" with no result and returned a 500. It now reads the state
+          first and only then the job and its return value. A flaky test exposed it.
+        </p>
+      </div>
+    </section>
+
+    <!-- 14 -->
+    <section id="community">
+      <header>
+        <div class="eyebrow">
+          <span class="key" style="background: var(--bird)"></span>14 · Product
+        </div>
+        <h2>Community identification</h2>
+      </header>
+      <div class="prose">
+        <p>
+          Each person has one vote per sighting. The poster's own species pick is their vote. After
+          every vote change, inside one transaction with the sighting row locked (<code
+            >SELECT ... FOR UPDATE</code
+          >), the votes are re-counted:
+        </p>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h4>Species</h4>
+          <p>
+            The one with the most votes. A tie goes to the species that was suggested first
+            (earliest vote time). No votes means "unknown".
+          </p>
+        </div>
+        <div class="card">
+          <h4>Verified</h4>
+          <p>
+            The leading species has at least <b>2 votes</b> and at least <b>two thirds</b> of all
+            votes. So 2 of 2 and 2 of 3 are verified; 1 of 1 is not.
+          </p>
+        </div>
+        <div class="card">
+          <h4>Public location</h4>
+          <p>
+            Recalculated too, since the leading species may have become sensitive or stopped being
+            so.
+          </p>
+        </div>
+        <div class="card">
+          <h4>Changing a vote</h4>
+          <p>
+            An upsert on (sighting, user). Voting for the same species again changes nothing;
+            changing species resets the vote time.
+          </p>
+        </div>
+      </div>
+      <div class="why">
+        <b>Why lock the row</b>
+        <p>
+          Two people voting at the same instant would otherwise each count the votes without seeing
+          the other's, and one recount could overwrite the other. The lock makes them run one after
+          the other.
+        </p>
+      </div>
+      <div class="why">
+        <b>Why "2 votes and two thirds"</b>
+        <p>
+          A single person shouldn't be able to verify their own sighting, and a sighting with real
+          disagreement shouldn't be marked verified. It's close to how citizen-science sites treat
+          "research grade", kept simple.
+        </p>
+      </div>
+    </section>
+
+    <!-- 15 -->
+    <section id="social">
+      <header>
+        <div class="eyebrow">
+          <span class="key" style="background: var(--bird)"></span>15 · Product
+        </div>
+        <h2>Leaderboards, life lists and badges</h2>
+      </header>
+      <div class="grid2">
+        <div class="card">
+          <h4>Weekly leaderboard</h4>
+          <p>
+            Monday to Sunday in India time (<code>Asia/Kolkata</code>). Ranks by distinct species
+            posted that week, then number of sightings, with SQL <code>rank()</code> so ties share a
+            place. Top 20 plus your own row even if you're lower. Hidden sightings don't count.
+          </p>
+        </div>
+        <div class="card">
+          <h4>Life list</h4>
+          <p>
+            Every species a person has logged, grouped by group and name, with first-seen date,
+            count and whether any of them is verified.
+          </p>
+        </div>
+        <div class="card">
+          <h4>Badges</h4>
+          <p>
+            Worked out from counts on every request, so nothing needs syncing: first sighting, 10
+            species, 25 species, first verified, rare find (a sensitive species).
+          </p>
+        </div>
+        <div class="card">
+          <h4>Model accuracy stat</h4>
+          <p>
+            On the Sightings page: how often the model's top guess matched the verified species, a
+            running measure of whether the hint is worth trusting.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 16 -->
+    <section id="moderation">
+      <header>
+        <div class="eyebrow">
+          <span class="key" style="background: var(--mammal)"></span>16 · Backend
+        </div>
+        <h2>Moderation</h2>
+      </header>
+      <ol class="prose">
+        <li>
+          <b>Report:</b> any logged-in user can report a sighting or comment (not their own) as not
+          wildlife, inappropriate, spam or wrong location. Reporting twice is ignored.
+        </li>
+        <li>
+          <b>Auto-hide:</b> at <b>3 open reports from different people</b>, the item gets
+          <code>hidden_at</code> and disappears from every list, the map, stats and leaderboards.
+          The owner can still open it and sees a notice.
+        </li>
+        <li>
+          <b>Auto-flag:</b> photos the wildlife check flags are not hidden, only queued with their
+          reason.
+        </li>
+        <li>
+          <b>Review:</b> admins see everything waiting at <code>/admin/reports</code> with reason
+          counts and thumbnails. <b>Restore</b> unhides, resolves open reports (so they stop
+          counting) and clears the flag. <b>Delete</b> removes it, photo included.
+        </li>
+        <li>
+          <b>Admins:</b> made with <code>pnpm make-admin &lt;username&gt;</code> (<code
+            >--remove</code
+          >
+          to undo). There is no way to become admin from the website.
+        </li>
+      </ol>
+      <div class="why">
+        <b>Why 3 reports and not 1</b>
+        <p>
+          One report could be a mistake or a grudge. Three different people agreeing is a strong
+          signal, and an admin can always restore.
+        </p>
+      </div>
+    </section>
+
+    <!-- 17 -->
+    <section id="challenges">
+      <header>
+        <div class="eyebrow">
+          <span class="key" style="background: var(--bird)"></span>17 · Product
+        </div>
+        <h2>Campus challenges</h2>
+      </header>
+      <div class="prose">
+        <p>
+          A time-limited event in a circle on the map, for example a two-week BioBlitz at Panjab
+          University. Created from the command line:
+        </p>
+      </div>
+      <pre class="code">
+pnpm challenge:create --slug pu-bioblitz-2026 --title "PU BioBlitz 2026" \
+  --lat 30.7605 --lng 76.7680 --radius 1200 --start 2026-12-01 --end 2026-12-14 \
+  --description "Spot as many species as you can on campus"</pre>
+      <ul class="prose">
+        <li>
+          Dates are whole days in India time and the end day is included. Running it again with the
+          same slug updates the challenge.
+        </li>
+        <li>
+          A sighting counts when it is not hidden, was <b>observed</b> inside the window and its
+          exact location is within the radius (<code>ST_DWithin</code>). Nothing has to be tagged.
+        </li>
+        <li>
+          The page at <code>/challenges/&lt;slug&gt;</code> shows totals (species, sightings,
+          people), the leaderboard (same scoring as weekly), every species found with who found it
+          first, and a map of recent sightings.
+        </li>
+        <li>
+          While one is live, a banner shows on the main map. All challenges are listed on the
+          leaderboard page.
+        </li>
+      </ul>
+    </section>
+
+    <!-- 18 -->
+    <section id="sharing">
+      <header>
+        <div class="eyebrow">
+          <span class="key" style="background: var(--bird)"></span>18 · Product
+        </div>
+        <h2>Sharing and link previews</h2>
+      </header>
+      <pre class="mermaid">
+sequenceDiagram
+  participant X as X / WhatsApp crawler
+  participant P as Person
+  participant V as Vercel
+  participant R as Render API
+  X->>V: GET /s/:id
+  V->>R: rewrite to /s/:id
+  R-->>X: HTML with og:title, og:image (1200x630), twitter:card
+  P->>V: GET /s/:id (taps the link)
+  V->>R: rewrite
+  R-->>P: same HTML, meta refresh
+  P->>V: /sightings/:id (the real page)
+</pre>
+      <ul class="prose">
+        <li>
+          <b>Share button</b> on the side panel and the sighting page: uses the phone's native share
+          sheet when available, otherwise copies the link, otherwise shows it to copy by hand.
+        </li>
+        <li>
+          <b>Preview text:</b> title "Sambar spotted by @pastavasta" (or "Can you identify this?
+          Spotted by @user" for unknowns). Description is the note, else the species description,
+          else a fallback. Every value is HTML-escaped (a test posts <code>&lt;b&gt;</code> in a
+          note).
+        </li>
+        <li>
+          <b>No location</b> appears in the preview. Hidden or missing sightings give a plain 404.
+        </li>
+        <li>
+          <b>The site itself</b> has preview tags in <code>index.html</code> using
+          <code>%VITE_SITE_URL%</code>, a 1200×630 <code>og.png</code> and an SVG favicon.
+          <code>VITE_SITE_URL</code> must be set on Vercel because crawlers need absolute image
+          URLs.
+        </li>
+      </ul>
+      <div class="why">
+        <b>Why a separate /s/ route</b>
+        <p>
+          The site is a single-page app: crawlers from X and WhatsApp don't run JavaScript, so they
+          would only see the empty shell. A server-rendered page per sighting gives them real tags,
+          and people still land on the normal page a moment later.
+        </p>
+      </div>
+    </section>
+
+    <!-- 19 -->
+    <section id="frontend">
+      <header>
+        <div class="eyebrow">
+          <span class="key" style="background: var(--amphibian)"></span>19 · Frontend
+        </div>
+        <h2>Frontend structure</h2>
+      </header>
+      <div class="tbl">
+        <table>
+          <thead>
+            <tr>
+              <th>Route</th>
+              <th>Page</th>
+              <th>Access</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>/</code></td>
+              <td>
+                MapPage: filters, list, map, panel or sheet, near me, guest card, challenge banner
+              </td>
+              <td>everyone</td>
+            </tr>
+            <tr>
+              <td><code>/sightings</code></td>
+              <td>SightingsPage: grid of recent sightings, model accuracy</td>
+              <td>everyone</td>
+            </tr>
+            <tr>
+              <td><code>/sightings/:id</code></td>
+              <td>
+                SightingDetailPage: photo, description, location map, IDs, comments, share, report,
+                delete
+              </td>
+              <td>everyone</td>
+            </tr>
+            <tr>
+              <td><code>/u/:username</code></td>
+              <td>PublicProfilePage: stats, badges, sightings and life list tabs</td>
+              <td>everyone</td>
+            </tr>
+            <tr>
+              <td><code>/leaderboard</code></td>
+              <td>LeaderboardPage: weekly board and challenges</td>
+              <td>everyone</td>
+            </tr>
+            <tr>
+              <td><code>/challenges/:slug</code></td>
+              <td>ChallengePage</td>
+              <td>everyone</td>
+            </tr>
+            <tr>
+              <td><code>/about</code></td>
+              <td>AboutPage: how it works, protecting wildlife, privacy, reporting</td>
+              <td>everyone</td>
+            </tr>
+            <tr>
+              <td><code>/login</code>, <code>/signup</code></td>
+              <td>LoginPage, SignupPage</td>
+              <td>logged out only</td>
+            </tr>
+            <tr>
+              <td><code>/profile</code></td>
+              <td>ProfilePage</td>
+              <td>logged in</td>
+            </tr>
+            <tr>
+              <td><code>/sightings/new</code></td>
+              <td>
+                NewSightingPage: photo, location picker, date, species picker, suggestion chips,
+                note
+              </td>
+              <td>logged in</td>
+            </tr>
+            <tr>
+              <td><code>/admin/reports</code></td>
+              <td>AdminReportsPage</td>
+              <td>admin</td>
+            </tr>
+            <tr>
+              <td><code>*</code></td>
+              <td>NotFoundPage</td>
+              <td>everyone</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h4>State</h4>
+          <p>
+            Server data in TanStack Query (30 s stale time; no retries on 4xx, up to 2 on 5xx and
+            network errors). Auth in a React context. Map position, filters and the open sighting in
+            the URL. Only per-device conveniences in localStorage (the dismissed welcome card),
+            wrapped in try/catch.
+          </p>
+        </div>
+        <div class="card">
+          <h4>Code splitting</h4>
+          <p>
+            Map, sighting detail, new sighting and challenge pages load on demand with
+            <code>React.lazy</code>, so Leaflet (over 500 KB) isn't in the first bundle. Leaflet's
+            CSS stays in <code>main.tsx</code> so it loads before our overrides.
+          </p>
+        </div>
+        <div class="card">
+          <h4>Errors</h4>
+          <p>
+            An ErrorBoundary shows a reload screen and posts the crash to
+            <code>/api/client-errors</code>. API errors show the server's message plus "(ref
+            1a2b3c4d)" for 5xx, matching the log line.
+          </p>
+        </div>
+        <div class="card">
+          <h4>Phones</h4>
+          <p>
+            <code>useMediaQuery('(min-width: 1024px)')</code> picks panel or bottom sheet. On
+            phones, filters and list are bottom sheets, the header shows a trophy icon for the
+            leaderboard (the logo leads to the map), and the welcome card sits at the bottom of the
+            map.
+          </p>
+        </div>
+        <div class="card">
+          <h4>Tab titles</h4>
+          <p>
+            <code>usePageTitle</code> sets titles like "Sambar · Wildlife Map" or "@pastavasta ·
+            Wildlife Map", and restores the site name on leaving.
+          </p>
+        </div>
+        <div class="card">
+          <h4>Design tokens</h4>
+          <p>
+            Accent green, line, muted, surface, canvas, danger, defined once in
+            <code>index.css</code> with a dark mode. Inter variable font, self-hosted.
+          </p>
+        </div>
+      </div>
+      <details class="more">
+        <summary>All client components</summary>
+        <div>
+          <p>
+            <b>Layout and shell:</b> Layout, Logo, UserMenu, ErrorBoundary, AuthCard, ProfileCard,
+            LeaderboardTable.
+          </p>
+          <p>
+            <b>Map:</b> SightingsMap (with ViewportWatcher, JumpTo, FocusOn, FitCircle,
+            ClusterMarker, SightingMarker, StackMarker), BaseTiles, SightingPanel and
+            SightingPanelContent, FilterPanel, AreaList, NearMeControl, MapLegend, GuestIntro,
+            SightingPopup, StackPopup.
+          </p>
+          <p>
+            <b>Sightings:</b> SightingCard, SightingGrid, SpeciesPicker, SuggestionChips,
+            StatusBadge, ShareButton, LocationPicker and LocationMap (maps.tsx).
+          </p>
+          <p><b>Community:</b> IdentificationsPanel, CommentsPanel, ReportButton.</p>
+          <p><b>Profile:</b> ProfileTabs, LifeList, BadgeList.</p>
+          <p><b>Challenges:</b> ChallengeBanner, ChallengeList, ChallengeMap, dates helpers.</p>
+          <p><b>UI:</b> Button, TextField, FormError, PageLoader, Avatar, BottomSheet.</p>
+          <p>
+            <b>Hooks and libs:</b> useDebouncedValue, useMediaQuery, usePageTitle; api (fetch
+            wrapper, token refresh), queries (all query and mutation hooks), filters (URL ↔
+            filters), photo (EXIF, resize, signed upload), suggestions (job polling), format,
+            query-client.
+          </p>
+        </div>
+      </details>
+    </section>
+
+    <!-- 20 -->
+    <section id="hardening">
+      <header>
+        <div class="eyebrow">
+          <span class="key" style="background: var(--mammal)"></span>20 · Backend
+        </div>
+        <h2>Security measures, all in one list</h2>
+      </header>
+      <div class="tbl">
+        <table>
+          <thead>
+            <tr>
+              <th>Area</th>
+              <th>What we did</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Passwords</td>
+              <td class="wrap-ok">
+                bcrypt, 12 rounds; 72-byte cap; same-time check for unknown emails.
+              </td>
+            </tr>
+            <tr>
+              <td>Sessions</td>
+              <td class="wrap-ok">
+                15-minute JWT in memory; httpOnly, Secure, SameSite=Strict, path-limited refresh
+                cookie; one-time refresh tokens stored as hashes; reuse revokes all sessions.
+              </td>
+            </tr>
+            <tr>
+              <td>Input</td>
+              <td class="wrap-ok">
+                Zod on every body and query; UUIDs checked before queries; 20 KB body limit (413
+                above it).
+              </td>
+            </tr>
+            <tr>
+              <td>Headers</td>
+              <td class="wrap-ok">
+                helmet on the API. On Vercel: CSP (<code>default-src 'self'</code>, scripts only
+                from self, images only from self, Cloudinary and Esri, connections only to self and
+                Cloudinary's upload API, <code>frame-ancestors 'none'</code>), nosniff, strict
+                referrer policy, permissions policy (no camera or mic, geolocation for self).
+              </td>
+            </tr>
+            <tr>
+              <td>CORS</td>
+              <td class="wrap-ok">Exactly one allowed origin, <code>CLIENT_URL</code>.</td>
+            </tr>
+            <tr>
+              <td>Uploads</td>
+              <td class="wrap-ok">
+                Signed by the server; Cloudinary's response signature verified with a timing-safe
+                comparison; folder prefix checked; allowed formats limited.
+              </td>
+            </tr>
+            <tr>
+              <td>Privacy</td>
+              <td class="wrap-ok">
+                EXIF stripped twice; sensitive species snapped to ~3 km for everyone but the owner;
+                emails never shown; share pages carry no location.
+              </td>
+            </tr>
+            <tr>
+              <td>ML service</td>
+              <td class="wrap-ok">
+                Host allowlist, no redirects, size cap and timeout (SSRF); bearer key compared in
+                constant time.
+              </td>
+            </tr>
+            <tr>
+              <td>Abuse</td>
+              <td class="wrap-ok">
+                Rate limits on every route; reports with auto-hide; admin review.
+              </td>
+            </tr>
+            <tr>
+              <td>Config</td>
+              <td class="wrap-ok">
+                Env validated on startup. In production the API refuses to start with placeholder
+                Cloudinary keys or a non-https <code>CLIENT_URL</code>. JWT secret at least 32
+                characters.
+              </td>
+            </tr>
+            <tr>
+              <td>HTML output</td>
+              <td class="wrap-ok">
+                Share pages escape every value. React escapes everything else.
+              </td>
+            </tr>
+            <tr>
+              <td>Backups</td>
+              <td class="wrap-ok">
+                Repo kept private because dumps contain emails; dumps kept 7 days.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 21 -->
+    <section id="ops">
+      <header>
+        <div class="eyebrow">
+          <span class="key" style="background: var(--other)"></span>21 · Operations
+        </div>
+        <h2>Logging, request ids and rate limits</h2>
+      </header>
+      <div class="grid2">
+        <div class="card">
+          <h4>Request ids</h4>
+          <p>
+            Every request gets an id: the incoming <code>X-Request-Id</code> if it matches
+            <code>/^[\w-]{8,64}$/</code>, otherwise a new UUID. It's in every log line and the
+            response header. Server errors include it in the JSON, and the site shows its first 8
+            characters.
+          </p>
+        </div>
+        <div class="card">
+          <h4>Logs</h4>
+          <p>
+            JSON lines in production, pretty in development, silent in tests.
+            <code>LOG_LEVEL</code> sets the detail. Headers are left out of request logs (no tokens
+            or cookies in logs).
+          </p>
+        </div>
+      </div>
+      <div class="tbl">
+        <table>
+          <thead>
+            <tr>
+              <th>Limit</th>
+              <th class="num">Requests</th>
+              <th>Window</th>
+              <th>Counted per</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Every /api route</td>
+              <td class="num">1,000</td>
+              <td>15 min</td>
+              <td>user or IP</td>
+            </tr>
+            <tr>
+              <td>Login</td>
+              <td class="num">10</td>
+              <td>15 min</td>
+              <td>IP</td>
+            </tr>
+            <tr>
+              <td>Sign up</td>
+              <td class="num">5</td>
+              <td>1 hour</td>
+              <td>IP</td>
+            </tr>
+            <tr>
+              <td>Upload signature</td>
+              <td class="num">30</td>
+              <td>1 hour</td>
+              <td>user</td>
+            </tr>
+            <tr>
+              <td>Suggestions</td>
+              <td class="num">30</td>
+              <td>1 hour</td>
+              <td>user</td>
+            </tr>
+            <tr>
+              <td>Post a sighting</td>
+              <td class="num">30</td>
+              <td>1 hour</td>
+              <td>user</td>
+            </tr>
+            <tr>
+              <td>Comments</td>
+              <td class="num">20</td>
+              <td>10 min</td>
+              <td>user</td>
+            </tr>
+            <tr>
+              <td>Votes</td>
+              <td class="num">60</td>
+              <td>10 min</td>
+              <td>user</td>
+            </tr>
+            <tr>
+              <td>Reports</td>
+              <td class="num">20</td>
+              <td>1 hour</td>
+              <td>user</td>
+            </tr>
+            <tr>
+              <td>Client error reports</td>
+              <td class="num">10</td>
+              <td>10 min</td>
+              <td>IP</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="why">
+        <b>Why per user, and TRUST_PROXY=2</b>
+        <p>
+          A whole campus can share one Wi-Fi IP, so logged-in limits count per user. Requests pass
+          through two proxies (Vercel, then Render), so <code>TRUST_PROXY=2</code> lets the API read
+          the visitor's real IP. Limits are kept in memory, which is correct while there is a single
+          API process.
+        </p>
+      </div>
+    </section>
+
+    <!-- 22 -->
+    <section id="testing">
+      <header>
+        <div class="eyebrow">
+          <span class="key" style="background: var(--other)"></span>22 · Operations
+        </div>
+        <h2>Testing and CI</h2>
+      </header>
+      <div class="tbl">
+        <table>
+          <thead>
+            <tr>
+              <th>Test file</th>
+              <th>Covers</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>auth.test.ts</code></td>
+              <td class="wrap-ok">
+                Register, taken email and username, field validation, same error for wrong password
+                and unknown email, protected routes, tampered tokens, refresh rotation, reuse ends
+                every session, logout, public profile hides the email.
+              </td>
+            </tr>
+            <tr>
+              <td><code>sightings.test.ts</code></td>
+              <td class="wrap-ok">
+                Species search (part names, scientific names, prefix ranking, <code>%</code> treated
+                literally), upload signatures, posting with and without species, forged signatures,
+                photos outside the folder, duplicate photos, future dates, bad coordinates, cursor
+                paging, exact vs approximate locations, owner-only delete, profile counts.
+              </td>
+            </tr>
+            <tr>
+              <td><code>map.test.ts</code></td>
+              <td class="wrap-ok">
+                Clusters vs singles, no grouping at full zoom, bbox only, broken bbox, filters,
+                unknown group, near me order and distances, sensitive sightings can't be found by
+                tight area or distance searches, species by id.
+              </td>
+            </tr>
+            <tr>
+              <td><code>suggestions.test.ts</code></td>
+              <td class="wrap-ok">
+                Login and genuine upload required, background run with top 3, no double run for the
+                same photo, saving with the sighting, not-wildlife flag, failure after retries still
+                lets you post, no retries for bad images, refresh token cleanup.
+              </td>
+            </tr>
+            <tr>
+              <td><code>community.test.ts</code></td>
+              <td class="wrap-ok">
+                The verified rule, overruling the poster, ties, "not sure" sightings getting a
+                species, changing and withdrawing votes, public location moving for sensitive
+                species, comments, life list and badges, weekly leaderboard, model accuracy, the
+                needs-ID filter.
+              </td>
+            </tr>
+            <tr>
+              <td><code>hardening.test.ts</code></td>
+              <td class="wrap-ok">
+                Junk ids and query strings never crash a route, bodies over 20 KB, 429 in the normal
+                error shape, request ids, crash reports.
+              </td>
+            </tr>
+            <tr>
+              <td><code>moderation.test.ts</code></td>
+              <td class="wrap-ok">
+                Hide after 3 reports (sightings and comments), reason checks, no self-reports,
+                admin-only queue, restore, delete, the role reaching the website.
+              </td>
+            </tr>
+            <tr>
+              <td><code>challenges.test.ts</code></td>
+              <td class="wrap-ok">
+                Counting inside the circle and dates, sensitive species counted but pins
+                approximate, hidden sightings left out, status listing.
+              </td>
+            </tr>
+            <tr>
+              <td><code>share.test.ts</code></td>
+              <td class="wrap-ok">
+                Preview tags, escaping, no location leak, species description fallback, "Can you
+                identify this?", 404s, descriptions on detail and species endpoints.
+              </td>
+            </tr>
+            <tr>
+              <td><code>ml/tests/test_api.py</code></td>
+              <td class="wrap-ok">
+                9 cases with a fake model: predictions, host allowlist, API key, the not-wildlife
+                field.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="prose">
+        <li>
+          API tests hit a real Postgres+PostGIS test database (<code>wildlife_test</code>) and real
+          Redis. <code>tests/setup.ts</code> truncates tables between tests; Cloudinary signatures
+          are produced with test keys.
+        </li>
+        <li>
+          CI on every push: install with the frozen lockfile, lint, format check, typecheck, API
+          tests (with PostGIS and Redis service containers), then ruff and pytest for the ML
+          service.
+        </li>
+        <li>
+          Before launch the live site was also walked through in a headless Chromium at 1440 px and
+          360–390 px, which is how the review fixes were found.
+        </li>
+      </ul>
+    </section>
+
+    <!-- 23 -->
+    <section id="deploy">
+      <header>
+        <div class="eyebrow">
+          <span class="key" style="background: var(--other)"></span>23 · Operations
+        </div>
+        <h2>Deployment, step by step as we did it</h2>
+      </header>
+      <ol class="prose">
+        <li><b>GitHub:</b> pushed to a private repository.</li>
+        <li>
+          <b>Neon:</b> project in Singapore. With the direct URL, ran
+          <code>pnpm db:migrate</code> and <code>pnpm db:seed</code> from the laptop (PowerShell:
+          <code>$env:DATABASE_URL = "..."</code>). Demo data deliberately not loaded.
+        </li>
+        <li>
+          <b>Upstash:</b> Redis database in Singapore, copied the <code>rediss://</code> TCP URL
+          (not the REST one).
+        </li>
+        <li><b>Hugging Face:</b> skipped, Docker Spaces need PRO. Site launched without ML.</li>
+        <li>
+          <b>Render:</b> New → Blueprint reads <code>render.yaml</code>. Filled in database, Redis
+          and Cloudinary values. Render named the service <code>wildlife-api-2bjq</code>, so both
+          rewrites in <code>client/vercel.json</code> were updated and pushed.
+        </li>
+        <li>
+          <b>Vercel:</b> imported the repo with Root Directory <code>client</code> (ignoring
+          Vercel's "multiple services" suggestion). Added
+          <code>VITE_SITE_URL=https://wildlife-sighting.vercel.app</code> and redeployed.
+        </li>
+        <li><b>Back to Render:</b> set <code>CLIENT_URL</code> to the Vercel address.</li>
+        <li>
+          <b>Checked:</b> health shows PostGIS 3.6 and Redis; site preview image uses the real
+          domain; CORS answers with the real origin.
+        </li>
+        <li>
+          <b>Still to do by the owner:</b> UptimeRobot on <code>/api/health</code>, the
+          <code>DATABASE_URL</code> secret for backups, first admin with
+          <code>pnpm make-admin</code>.
+        </li>
+      </ol>
+      <div class="tbl">
+        <table>
+          <thead>
+            <tr>
+              <th>Variable</th>
+              <th>Where</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>DATABASE_URL</code></td>
+              <td>Render, local, GitHub secret</td>
+              <td class="wrap-ok">
+                Neon pooled URL for the API; direct URL for migrations and backups.
+              </td>
+            </tr>
+            <tr>
+              <td><code>REDIS_URL</code></td>
+              <td>Render, local</td>
+              <td class="wrap-ok">Upstash <code>rediss://</code> URL.</td>
+            </tr>
+            <tr>
+              <td><code>JWT_ACCESS_SECRET</code></td>
+              <td>Render (generated)</td>
+              <td class="wrap-ok">At least 32 characters; Render's blueprint generates it.</td>
+            </tr>
+            <tr>
+              <td><code>ACCESS_TOKEN_TTL</code>, <code>REFRESH_TOKEN_DAYS</code></td>
+              <td>optional</td>
+              <td class="wrap-ok">Defaults 15m and 30.</td>
+            </tr>
+            <tr>
+              <td><code>CLIENT_URL</code></td>
+              <td>Render</td>
+              <td class="wrap-ok">
+                The site's address: CORS origin and share redirects. Must be https in production.
+              </td>
+            </tr>
+            <tr>
+              <td><code>CLOUDINARY_*</code></td>
+              <td>Render, local</td>
+              <td class="wrap-ok">Cloud name, API key, secret (a key with upload permission).</td>
+            </tr>
+            <tr>
+              <td><code>ML_SERVICE_URL</code>, <code>ML_API_KEY</code></td>
+              <td>Render (empty now)</td>
+              <td class="wrap-ok">Where the ML service is and its shared secret.</td>
+            </tr>
+            <tr>
+              <td><code>TRUST_PROXY</code></td>
+              <td>Render = 2</td>
+              <td class="wrap-ok">Proxies in front of the API.</td>
+            </tr>
+            <tr>
+              <td><code>API_PORT</code>, <code>NODE_ENV</code>, <code>NODE_VERSION</code></td>
+              <td>Render</td>
+              <td class="wrap-ok">10000, production, 22.</td>
+            </tr>
+            <tr>
+              <td><code>LOG_LEVEL</code></td>
+              <td>optional</td>
+              <td class="wrap-ok">debug, info, warn, error.</td>
+            </tr>
+            <tr>
+              <td><code>VITE_SITE_URL</code></td>
+              <td>Vercel</td>
+              <td class="wrap-ok">Absolute URLs in the site's preview tags. Read at build time.</td>
+            </tr>
+            <tr>
+              <td><code>WILDLIFE_CHECK</code>, <code>ALLOWED_IMAGE_HOSTS</code></td>
+              <td>ML service</td>
+              <td class="wrap-ok">Turn off the second model; image host allowlist.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 24 -->
+    <section id="problems">
+      <header>
+        <div class="eyebrow">
+          <span class="key" style="background: var(--other)"></span>24 · Operations
+        </div>
+        <h2>Problems we hit and how we solved them</h2>
+      </header>
+      <div class="tbl">
+        <table>
+          <thead>
+            <tr>
+              <th>Problem</th>
+              <th>Cause</th>
+              <th>Fix</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Suggestions sometimes returned 500</td>
+              <td class="wrap-ok">Race between reading the job and its state.</td>
+              <td class="wrap-ok">
+                Read state first (commit 520f773). Found through a flaky test.
+              </td>
+            </tr>
+            <tr>
+              <td>BioCLIP couldn't spot non-wildlife</td>
+              <td class="wrap-ok">It only knows species names.</td>
+              <td class="wrap-ok">Added a general CLIP model with a 90% threshold.</td>
+            </tr>
+            <tr>
+              <td>Test photos from Wikimedia failed</td>
+              <td class="wrap-ok">403 for automated downloads.</td>
+              <td class="wrap-ok">Used iNaturalist API photos for the accuracy runs.</td>
+            </tr>
+            <tr>
+              <td>Upstash quota at risk</td>
+              <td class="wrap-ok">
+                BullMQ's idle polling and a repeatable job capping block time at 10 s.
+              </td>
+              <td class="wrap-ok">
+                <code>drainDelay 60</code>, 5-minute stalled checks, cleanup moved to
+                <code>setInterval</code>.
+              </td>
+            </tr>
+            <tr>
+              <td>Leaflet CSS overriding our styles</td>
+              <td class="wrap-ok">Lazy-loading pages changed CSS order.</td>
+              <td class="wrap-ok">Keep Leaflet CSS in <code>main.tsx</code>.</td>
+            </tr>
+            <tr>
+              <td>Lint error: setState inside an effect</td>
+              <td class="wrap-ok">Jumping to a linked sighting from the page.</td>
+              <td class="wrap-ok">
+                Moved into a <code>FocusOn</code> component inside the map that calls Leaflet
+                directly.
+              </td>
+            </tr>
+            <tr>
+              <td>Drizzle migration for challenges</td>
+              <td class="wrap-ok">Generated SQL quoted the custom <code>geography</code> type.</td>
+              <td class="wrap-ok">Edited the migration by hand.</td>
+            </tr>
+            <tr>
+              <td>Test type error on <code>res.req</code></td>
+              <td class="wrap-ok">supertest responses don't expose it.</td>
+              <td class="wrap-ok">Index-based labels (commit c0ec4ac).</td>
+            </tr>
+            <tr>
+              <td>Windows file edits crashed on UTF-8</td>
+              <td class="wrap-ok">Python defaults to cp1252 on Windows.</td>
+              <td class="wrap-ok">Always open files with <code>encoding='utf-8'</code>.</td>
+            </tr>
+            <tr>
+              <td>Cloudinary "missing permissions (create)"</td>
+              <td class="wrap-ok">The API key had no upload rights.</td>
+              <td class="wrap-ok">Used the root key (or an admin role) and restarted.</td>
+            </tr>
+            <tr>
+              <td><code>db:migrate</code> failed on Neon</td>
+              <td class="wrap-ok">
+                The URL was typed with the <code>&lt; &gt;</code> placeholder brackets.
+              </td>
+              <td class="wrap-ok">Set it again without brackets.</td>
+            </tr>
+            <tr>
+              <td>Hugging Face asked for payment</td>
+              <td class="wrap-ok">Docker Spaces moved behind PRO in 2026.</td>
+              <td class="wrap-ok">
+                Launched without ML; Oracle Always Free as the plan to bring it back.
+              </td>
+            </tr>
+            <tr>
+              <td>Vercel offered a "multi-service" setup</td>
+              <td class="wrap-ok">It detected api/, client/ and ml/.</td>
+              <td class="wrap-ok">
+                Root directory <code>client</code> only; the API needs an always-on process.
+              </td>
+            </tr>
+            <tr>
+              <td>Render gave a different address</td>
+              <td class="wrap-ok"><code>wildlife-api</code> was taken.</td>
+              <td class="wrap-ok">Updated both rewrites in <code>vercel.json</code>.</td>
+            </tr>
+            <tr>
+              <td>502s from the live site</td>
+              <td class="wrap-ok">
+                Render redeploying after an env change, and sleeping overnight ("no-deploy" header).
+              </td>
+              <td class="wrap-ok">Expected on the free plan; UptimeRobot keeps it awake.</td>
+            </tr>
+            <tr>
+              <td>Map labels in many scripts</td>
+              <td class="wrap-ok">OpenStreetMap labels each country in its own script.</td>
+              <td class="wrap-ok">Esri tiles (CARTO needed a key).</td>
+            </tr>
+            <tr>
+              <td>Welcome card hid the panel's ✕</td>
+              <td class="wrap-ok">Card and panel overlapped on desktop.</td>
+              <td class="wrap-ok">
+                Hide the card while a sighting is open; move it to the bottom on phones.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 25 -->
+    <section id="limits">
+      <header>
+        <div class="eyebrow">
+          <span class="key" style="background: var(--other)"></span>25 · Operations
+        </div>
+        <h2>Known limits and what's next</h2>
+      </header>
+      <div class="grid2">
+        <div class="card">
+          <h4>Limits today</h4>
+          <ul>
+            <li>No ML suggestions or wildlife check on the live site.</li>
+            <li>Render free plan sleeps without UptimeRobot; a redeploy causes a short outage.</li>
+            <li>
+              Rate limits in memory: correct for one process, would need Redis if scaled to several.
+            </li>
+            <li>Free quotas: Cloudinary 25 credits, Upstash 500K commands, Neon storage.</li>
+            <li>
+              Esri tiles are free for this kind of use but are a third-party service with its own
+              terms.
+            </li>
+            <li>No email verification or password reset yet.</li>
+            <li>Challenges are created from the command line, not a web form.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Next steps</h4>
+          <ul>
+            <li>Set up UptimeRobot and the backup secret.</li>
+            <li>Post 15–25 real sightings; get friends to confirm IDs so some show Verified.</li>
+            <li>Record a 20–30 second screen video for X.</li>
+            <li>Add screenshots and the live link to the README.</li>
+            <li>Bring ML back on Oracle Cloud's Always Free VM using the existing Docker image.</li>
+            <li>
+              Later: password reset by email, a challenge form for admins, notifications when
+              someone IDs your sighting.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 26 -->
+    <section id="commands">
+      <header>
+        <div class="eyebrow">
+          <span class="key" style="background: var(--other)"></span>26 · Operations
+        </div>
+        <h2>Commands</h2>
+      </header>
+      <div class="tbl">
+        <table>
+          <thead>
+            <tr>
+              <th>Command</th>
+              <th>What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>docker compose up -d</code></td>
+              <td>Start local Postgres+PostGIS and Redis.</td>
+            </tr>
+            <tr>
+              <td><code>pnpm dev</code></td>
+              <td>Run client (5173) and API (4000) together; the worker starts with the API.</td>
+            </tr>
+            <tr>
+              <td><code>uvicorn app.main:app --port 8000</code></td>
+              <td>Run the ML service locally (from <code>ml/</code>, in its venv).</td>
+            </tr>
+            <tr>
+              <td>
+                <code>pnpm lint</code> / <code>pnpm format</code> / <code>pnpm typecheck</code>
+              </td>
+              <td>ESLint, Prettier, TypeScript for client and API.</td>
+            </tr>
+            <tr>
+              <td><code>pnpm test</code></td>
+              <td>API tests against the test database.</td>
+            </tr>
+            <tr>
+              <td><code>python -m pytest</code></td>
+              <td>ML tests (fake model).</td>
+            </tr>
+            <tr>
+              <td><code>pnpm db:generate</code></td>
+              <td>Create a migration from schema changes.</td>
+            </tr>
+            <tr>
+              <td><code>pnpm db:migrate</code></td>
+              <td>Apply pending migrations.</td>
+            </tr>
+            <tr>
+              <td><code>pnpm db:seed</code></td>
+              <td>Add or update the 349 species.</td>
+            </tr>
+            <tr>
+              <td><code>pnpm db:seed:demo</code></td>
+              <td>Add 150 demo sightings (<code>--count N</code>, <code>--clear</code>).</td>
+            </tr>
+            <tr>
+              <td><code>pnpm make-admin &lt;username&gt;</code></td>
+              <td>Give a user the admin role (<code>--remove</code> to undo).</td>
+            </tr>
+            <tr>
+              <td><code>pnpm challenge:create ...</code></td>
+              <td>Create or update a challenge.</td>
+            </tr>
+            <tr>
+              <td><code>pg_restore --no-owner -d "&lt;url&gt;" wildlife.dump</code></td>
+              <td>Restore a nightly backup.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">
+        Local ports: client 5173, API 4000, ML 8000, Postgres 5432, Redis 6379. In production the
+        API listens on 10000 and the ML image on 7860.
+      </p>
+    </section>
+  </main>
+</div>
+
+<footer class="end">
+  <div class="wrap">
+    Wildlife Sighting Map · built 23–25 November 2026 · 52 commits · this atlas reflects commit
+    <span class="mono">7ac85d4</span>.
+  </div>
+</footer>
