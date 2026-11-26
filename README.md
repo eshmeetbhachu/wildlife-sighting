@@ -75,6 +75,10 @@ docker exec wildlife-postgres psql -U wildlife -c "CREATE DATABASE wildlife_test
 pnpm test
 ```
 
+`pnpm test` runs both suites: the API tests (Vitest + Supertest, real Postgres and Redis) and the website tests (Vitest + React Testing Library in jsdom: the API client's token refresh, filters, the species picker, the email pages).
+
+**Smoke tests** (`pnpm e2e`) build the website, start the API on port 4100 against the test database, and drive Chromium through the main flows: the map loads, a new member confirms their email, posts a sighting and finds it on the map, and the forgot-password page works. Cloudinary uploads and map tiles are faked inside the test, so nothing real is touched. The first time, install the browser with `pnpm --filter client exec playwright install chromium`. CI runs all of these on every push.
+
 ### ML service (species suggestions)
 
 The model is [BioCLIP](https://huggingface.co/imageomics/bioclip). It runs on the CPU, no GPU needed. It compares a photo with the names in the species table and returns the 3 most likely, taking about 0.15 s per photo.

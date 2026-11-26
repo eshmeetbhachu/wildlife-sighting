@@ -54,6 +54,56 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
 
+  # the built website and the api together in a real browser: sign up, confirm the email,
+  # post a sighting, find it on the map. cloudinary and the map tiles are faked inside the test
+  smoke:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: wildlife
+          POSTGRES_PASSWORD: wildlife
+          POSTGRES_DB: wildlife_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U wildlife"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+
+    env:
+      TEST_DATABASE_URL: postgres://wildlife:wildlife@localhost:5432/wildlife_test
+      REDIS_URL: redis://localhost:6379
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter client exec playwright install --with-deps chromium
+      - run: pnpm e2e
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: client/playwright-report
+          retention-days: 7
+
   ml:
     runs-on: ubuntu-latest
     steps:

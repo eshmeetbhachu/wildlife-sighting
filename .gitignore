@@ -15,3 +15,10 @@ __pycache__
 .idea
 .DS_Store
 Thumbs.db
+
+# intermediate files from the project overview build
+docs/overview-source/build
+
+# playwright smoke test output
+client/test-results
+client/playwright-report
